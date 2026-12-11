@@ -322,7 +322,9 @@ details.sec.s6.on .adm{background:#dcf5ea;color:#0f6b52}
         <option value="ky">Kepala Yayasan</option>
         <option value="ksyy">Kepala Sekolah / Pimpinan Yayasan</option>
         <option value="all">Kepala Sekolah / Kepala Yayasan / Pimpinan Yayasan</option>
+        <option value="lain">Isi sendiri…</option>
       </select>
+      <div id="jenisLainBox" hidden><label class="f">Jabatan penerima (isi sendiri)</label><input type="text" data-k="jenisLain" placeholder="mis. Ketua Pengurus Yayasan"></div>
       <label class="f">Nama sekolah / yayasan</label><input type="text" data-k="penerima" placeholder="mis. SMP Contoh Harapan">
       <label class="f">Sapaan <span class="hint">(untuk baris nama orang)</span></label>
       <select data-k="sapaan"><option value="">(kosong, tanpa sapaan)</option><option value="Bapak/Ibu">Bapak/Ibu</option><option value="Bapak">Bapak</option><option value="Ibu">Ibu</option></select>
@@ -667,7 +669,7 @@ function letterHTML(r,i){
   const tgl=ph(S.kota,'Kota')+', '+ph(fmtLong(S.tglSurat),'Tanggal');
   const paras=[N?S.p1n:S.p1,S.p2,S.p3].map((t,k)=>'<div'+(k===2?' class="hl"':'')+' style="text-align:justify">'+mk(tok(t,r))+'</div>').join('');
   const media='Kegiatan: '+esc(S.media);
-  const jab={ks:'Kepala Sekolah',yy:'Pimpinan Yayasan',ky:'Kepala Yayasan',ksyy:'Kepala Sekolah / Pimpinan Yayasan',all:'Kepala Sekolah / Kepala Yayasan / Pimpinan Yayasan'}[r.jenis||S.jenis];
+  const jab=((r.jenis||S.jenis)==='lain')?(String(S.jenisLain||'').trim()?esc(String(S.jenisLain).trim()):'<span class="ph">[Jabatan Penerima]</span>'):{ks:'Kepala Sekolah',yy:'Pimpinan Yayasan',ky:'Kepala Yayasan',ksyy:'Kepala Sekolah / Pimpinan Yayasan',all:'Kepala Sekolah / Kepala Yayasan / Pimpinan Yayasan'}[r.jenis||S.jenis];
   const who=salut(r);
   const nm=r.name?esc(r.name):'<span class="ph">[Nama Sekolah / Yayasan]</span>';
   const addr=r.addr?'di '+esc(r.addr):'di tempat';
@@ -894,6 +896,7 @@ function render(){
 /* ---------- binding formulir ---------- */
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function syncForm(){
+  {const bx=document.getElementById('jenisLainBox');if(bx)bx.hidden=S.jenis!=='lain'}
   document.querySelectorAll('[data-k]').forEach(el=>{
     const k=el.getAttribute('data-k');
     if(el.type==='checkbox')el.checked=!!S[k];else{if(el.tagName==='SELECT'&&S[k]&&![...el.options].some(o=>o.value===S[k]||o.text===S[k])){const o=document.createElement('option');o.textContent=S[k];el.appendChild(o)}el.value=S[k]==null?'':S[k]}
@@ -907,6 +910,7 @@ document.querySelectorAll('[data-k]').forEach(el=>{
 });
 
 const KODE_PEMBUAT={Icha:'MPM-JBDTBK',Junaidi:'MPM-MDN2',Nora:'MPM-MDN1',Linda:'MPM-PKB',Priska:'MDN-SMTD',Magdalena:'MDN-MKBP',Lina:'MPM-JWTT',Yuhanidz:'MPM-JTG',Meliana:'MPM-BTM',Oktarina:'MPM-PBG','Junaid KB':'MPM-MKS2','Melvi':'MPM-CEO','Admin Nia':'MPM-BS1','Admin Misla':'MPM-BS2','Monica':'MPM-ACA1','Raeni':'MPM-CTN','Iga':'MPM-ACA2','Derby':'MPM-BDM','Tri':'MPM-ESI1','Nuzuly':'MPM-ESI2',Lainnya:'MPM-KR'};
+document.querySelector('[data-k="jenis"]').addEventListener('change',e=>{const bx=document.getElementById('jenisLainBox');if(bx)bx.hidden=e.target.value!=='lain'});
 document.querySelector('[data-k="pembuat"]').addEventListener('change',e=>{
   const k=KODE_PEMBUAT[e.target.value];
   if(k){S.noKode=k;save();syncForm();schedule()}
@@ -1234,11 +1238,12 @@ const LOGKEY=KEY+'-log';
 let LOG=[];try{LOG=JSON.parse(localStorage.getItem(LOGKEY)||'[]')||[]}catch(e){LOG=[]}
 const saveLog=()=>{try{localStorage.setItem(LOGKEY,JSON.stringify(LOG))}catch(e){setTimeout(()=>toast('Penyimpanan browser penuh. Unduh Excel sekarang.'),0)}if(window.syncKick)window.syncKick()};
 const JABM={ks:'Kepala Sekolah',yy:'Pimpinan Yayasan',ky:'Kepala Yayasan',ksyy:'Kepala Sekolah / Pimpinan Yayasan',all:'Kepala Sekolah / Kepala Yayasan / Pimpinan Yayasan'};
+function jabOf(r){const j=(r&&r.jenis)||S.jenis;if(j==='lain')return String(S.jenisLain||'').trim();return JABM[j]||''}
 const STAT=['Menunggu jadwal','Terjadwal','Selesai','Dibatalkan'];
 const ZOFF={WIB:7,WITA:8,WIT:9};
 function logEntry(r,i){
   const orang=salut(r);
-  return{id:'',nomor:nomor(i),jab:JABM[r.jenis||S.jenis]||'',sekolah:r.name||'',orang:orang,
+  return{id:'',nomor:nomor(i),jab:jabOf(r),sekolah:r.name||'',orang:orang,
     tglSurat:S.tglSurat||'',jenis:S.jadwal==='menyusul'?'Pemberitahuan':'Undangan',
     tglSesi:S.jadwal==='menyusul'?'':(S.tglSesi||''),jamMulai:S.jadwal==='menyusul'?'':norm24(S.jamMulai),jamSelesai:S.jadwal==='menyusul'?'':norm24(S.jamSelesai),zona:S.zona||'WIB',
     media:S.media||'',tempat:urlOf(S.tempat)||'',pic:S.pic||'',wa:S.wa||'',ext:[!S.kota?'kota':'',!S.ttdNama?'nama penandatangan':'',!S.ttdJabatan?'jabatan penandatangan':''].filter(Boolean),status:'',catatan:'',dibuat:new Date().toISOString()};
