@@ -1349,7 +1349,7 @@ function meetCell(e,today){
   else if(tg)h='<span class="mt mt-wait">Belum meeting</span><br>Dijadwalkan '+esc(d);
   else h='<span class="mt mt-wait">Belum meeting</span><br><span class="note">belum dijadwalkan</span>';
   const pr=window.propOf?window.propOf(e.sekolah):[];
-  if(pr.length)h+='<br><span class="note">Proposal dibuat '+esc(fmtLong(pr[pr.length-1]))+'</span>';
+  h+='<br>'+(pr.length?'<span class="mt mt-ok">✔ Proposal dibuat '+esc(fmtLong(pr[pr.length-1]))+'</span>':'<span class="mt mt-late">Proposal belum dibuat</span>')+'<br><button class="btn sm" type="button" data-prop="1" style="margin-top:4px">'+(pr.length?'Buka proposal':'Buat proposal')+'</button>';
   return h;
 }
 function renderMon(){
@@ -1397,6 +1397,14 @@ $('mTbl').addEventListener('change',ev=>{
 $('mTbl').addEventListener('keydown',ev=>{window._monTab=ev.key==='Tab'&&!ev.shiftKey});
 $('mTbl').addEventListener('mousedown',()=>{window._monTab=false});
 $('mTbl').addEventListener('click',ev=>{
+  const pb=ev.target.closest('[data-prop]');
+  if(pb){
+    const e=LOG.find(x=>x.id===pb.closest('tr').getAttribute('data-id'));if(!e)return;
+    const pr=window.propOf?window.propOf(e.sekolah):[],go=()=>{showTab('prop');if(window.propPrefill)window.propPrefill(e.sekolah,e.orang);toast(pr.length?'Proposal dibuka untuk '+e.sekolah:'Proposal belum dibuat. Periksa isian lalu tekan Save Proposal.')};
+    if(pr.length)askOk('Proposal untuk '+e.sekolah+' sudah dibuat pada '+fmtLong(pr[pr.length-1])+'. Buka proposal ini lagi untuk membuat versi baru?','Ya, buka proposal','Proposal sudah ada').then(ok=>{if(ok)go()});
+    else go();
+    return;
+  }
   if(ev.target.closest('[data-keep]')){
     const id=ev.target.closest('tr').getAttribute('data-id'),dp=dupMap()[id];if(!dp||!dp.length)return;
     askOk('Data ganda: sisakan surat ini dan hapus '+dp.length+' surat lain ('+dp.map(x=>x.nomor).join(', ')+')? Tindakan ini tidak bisa dibatalkan.','Ya, sisakan satu').then(ok=>{if(!ok)return;const rm=new Set(dp.map(x=>x.id));LOG=LOG.filter(x=>!rm.has(x.id));saveLog();renderMon();toast(dp.length+' surat ganda dihapus')});
@@ -1689,6 +1697,7 @@ el('prZoom').addEventListener('change',zoom);window.addEventListener('resize',()
 el('prJump').addEventListener('change',e=>{el('pp'+e.target.value).scrollIntoView()});
 el('prPrint').addEventListener('click',()=>{document.activeElement.blur();const t=document.title;document.title='Proposal Write Speak Shine 2027'+(P.v.sekolah?' - '+P.v.sekolah.replace(/[\\/:*?"<>|]/g,''):'');window.print();document.title=t;if(window.syncProposal)window.syncProposal((P.v.sekolah||'').trim(),P.v.picP,P.v.waP)});
 el('prFill').addEventListener('click',()=>{const m={sekolah:S.penerima,orang:sapa(),picP:S.pic,waP:S.wa};let n=0;Object.keys(m).forEach(k=>{if(m[k]){P.v[k]=m[k];n++}});savep();sync();drawAll();alert(n?n+' isian diambil dari Generator surat.':'Generator surat belum berisi nama sekolah, PIC, atau WhatsApp.')});
+window.propPrefill=function(s,o){if(s)P.v.sekolah=s;if(o)P.v.orang=o;savep();sync();drawAll()};
 el('prRep').addEventListener('click',()=>{
   const a=el('prFind').value,b=el('prNew').value;if(!a)return;let n=0;
   lines.forEach(L=>{const now=read(L);if(!now.some(o=>o[1].indexOf(a)>=0))return;P.e[L.id]=now.map(o=>{n+=o[1].split(a).length-1;return[o[0],o[1].split(a).join(b)]});draw(L)});
