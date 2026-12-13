@@ -494,7 +494,7 @@ details.sec.s6.on .adm{background:#dcf5ea;color:#0f6b52}
  <div class="prhead"><div class="row" style="margin:0 0 6px"><button class="btn pri" type="button" id="prPrint" style="flex:1">Save Proposal</button></div>
  
  
- <div class="row"><button class="btn sm" type="button" id="prFill">Ambil data dari Generator surat</button></div></div>
+ <div class="row"><button class="btn sm" type="button" id="prFill">Ambil data dari Generator surat</button></div><p class="note" id="prAutoNote"></p></div>
  <div id="prForm"></div>
  <div class="grp g1"><div class="gt"><i></i>Ganti teks di semua halaman</div>
   <label class="f" for="prFind">Cari (persis)</label><input type="text" id="prFind" placeholder="mis. 150.000">
@@ -914,11 +914,19 @@ document.querySelectorAll('[data-k]').forEach(el=>{
   el.addEventListener(ev,h);if(ev==='change')el.addEventListener('input',h);
 });
 
+const KONTAK_KEY='wss2027-kontak-v1';
+function kontakGet(){try{return JSON.parse(localStorage.getItem(KONTAK_KEY)||'{}')||{}}catch(e){return{}}}
+function kontakSimpan(){ // ingat nama PIC dan WhatsApp per pembuat (hanya dari Generator surat, bukan dari tab Proposal)
+  if(!S.pembuat||!(S.pic||S.wa))return;const k=kontakGet(),o=k[S.pembuat]||{};
+  k[S.pembuat]={pic:S.pic||o.pic||'',wa:S.wa||o.wa||''};try{localStorage.setItem(KONTAK_KEY,JSON.stringify(k))}catch(e){}
+}
+document.addEventListener('input',e=>{const x=e.target;if(x&&x.matches&&x.matches('[data-k="pic"],[data-k="wa"]'))setTimeout(kontakSimpan,0)},false);
 const KODE_PEMBUAT={Icha:'MPM-JBDTBK',Junaidi:'MPM-MDN2',Nora:'MPM-MDN1',Linda:'MPM-PKB',Priska:'MDN-SMTD',Magdalena:'MDN-MKBP',Lina:'MPM-JWTT',Yuhanidz:'MPM-JTG',Meliana:'MPM-BTM',Oktarina:'MPM-PBG','Junaid KB':'MPM-MKS2','Melvi':'MPM-CEO','Admin Nia':'MPM-BS1','Admin Misla':'MPM-BS2','Monica':'MPM-ACA1','Raeni':'MPM-CTN','Iga':'MPM-ACA2','Derby':'MPM-BDM','Tri':'MPM-ESI1','Nuzuly':'MPM-ESI2',Lainnya:'MPM-KR'};
 document.querySelector('[data-k="jenis"]').addEventListener('change',e=>{const bx=document.getElementById('jenisLainBox');if(bx)bx.hidden=e.target.value!=='lain'});
 document.querySelector('[data-k="pembuat"]').addEventListener('change',e=>{
   const k=KODE_PEMBUAT[e.target.value];
   if(k){S.noKode=k;save();syncForm();schedule()}
+  const ko=kontakGet()[e.target.value];if(ko&&((!S.pic&&ko.pic)||(!S.wa&&ko.wa))){if(!S.pic&&ko.pic)S.pic=ko.pic;if(!S.wa&&ko.wa)S.wa=ko.wa;save();syncForm();schedule()}
 });
 function askOk(msg,yes,title){
   return new Promise(res=>{
@@ -1689,14 +1697,16 @@ window.propShow=function(on){
   if(!on)return;
   if(!built){built=true;form();build();drawAll();if(document.fonts){document.fonts.ready.then(drawAll);Promise.all(['300','400','500','600','700','italic 400'].map(w=>document.fonts.load(w+" 10px 'WSSpdf'")).concat(document.fonts.load("10px 'Caladea'"))).then(drawAll,()=>{})}}
   // Tanggal, Nama PIC, dan WhatsApp mengikuti Generator surat selama belum diketik sendiri di sini
-  [['sekolah',S.penerima],['orang',sapa()],['picP',S.pic],['waP',S.wa]].forEach(x=>{if(!P.v[x[0]]||P.v[x[0]]===dariGen[x[0]]){P.v[x[0]]=x[1]||'';dariGen[x[0]]=P.v[x[0]];el('prf_'+x[0]).value=P.v[x[0]]}});
+  kontakSimpan();const kk=kontakGet()[S.pembuat]||{},picAuto=S.pic||kk.pic||(S.pembuat&&!/admin/i.test(S.pembuat)?S.pembuat:''),waAuto=S.wa||kk.wa||'';
+  const nt=el('prAutoNote');if(nt)nt.textContent='Nama PIC dan WhatsApp terisi otomatis dari Generator surat (pembuat dan nomor yang pernah diisi di sana). Masih bisa diubah manual di sini.'+(waAuto?'':' Nomor WhatsApp belum ada: isi di sini, atau sekali di Generator surat agar terisi otomatis.');
+  [['sekolah',S.penerima],['orang',sapa()],['picP',picAuto],['waP',waAuto]].forEach(x=>{if(!P.v[x[0]]||P.v[x[0]]===dariGen[x[0]]){P.v[x[0]]=x[1]||'';dariGen[x[0]]=P.v[x[0]];el('prf_'+x[0]).value=P.v[x[0]]}});
   P.v.ttd1=S.ttdNama||'';P.v.jab1=S.ttdJabatan||'';drawAll();
   zoom();
 };
 el('prZoom').addEventListener('change',zoom);window.addEventListener('resize',()=>{if(!el('prop').hidden)zoom()});
 el('prJump').addEventListener('change',e=>{el('pp'+e.target.value).scrollIntoView()});
 el('prPrint').addEventListener('click',()=>{document.activeElement.blur();const t=document.title;document.title='Proposal Write Speak Shine 2027'+(P.v.sekolah?' - '+P.v.sekolah.replace(/[\\/:*?"<>|]/g,''):'');window.print();document.title=t;if(window.syncProposal)window.syncProposal((P.v.sekolah||'').trim(),P.v.picP,P.v.waP)});
-el('prFill').addEventListener('click',()=>{const m={sekolah:S.penerima,orang:sapa(),picP:S.pic,waP:S.wa};let n=0;Object.keys(m).forEach(k=>{if(m[k]){P.v[k]=m[k];n++}});savep();sync();drawAll();alert(n?n+' isian diambil dari Generator surat.':'Generator surat belum berisi nama sekolah, PIC, atau WhatsApp.')});
+el('prFill').addEventListener('click',()=>{kontakSimpan();const kk2=kontakGet()[S.pembuat]||{},m={sekolah:S.penerima,orang:sapa(),picP:S.pic||kk2.pic||(S.pembuat&&!/admin/i.test(S.pembuat)?S.pembuat:''),waP:S.wa||kk2.wa||''};let n=0;Object.keys(m).forEach(k=>{if(m[k]){P.v[k]=m[k];n++}});savep();sync();drawAll();alert(n?n+' isian diambil dari Generator surat.':'Generator surat belum berisi nama sekolah, PIC, atau WhatsApp.')});
 window.propPrefill=function(s,o){if(s)P.v.sekolah=s;if(o)P.v.orang=o;savep();sync();drawAll()};
 el('prRep').addEventListener('click',()=>{
   const a=el('prFind').value,b=el('prNew').value;if(!a)return;let n=0;
