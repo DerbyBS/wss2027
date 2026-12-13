@@ -112,6 +112,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid #6c8fd8;outline-offset
 .mc2{--mb:#b9e3d6;--mc:#1fa37f;--mbg:#ecf9f5;--mt:#0f6b52}
 .mc3{--mb:#f6d6b0;--mc:#e8871e;--mbg:#fff5e8;--mt:#9a5608}
 .mc4{--mb:#d9c8f2;--mc:#8a5bd6;--mbg:#f5f0fd;--mt:#5b3399}
+.mc6{--mb:#f3b8b8;--mc:#d93636;--mbg:#fdecec;--mt:#a31d1d}
+#mTbl tr.dup>td{background:#ffd6d6!important}
+#mTbl tr.dup>td:first-child{box-shadow:inset 4px 0 0 #d93636}
+.dupb{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;background:#d93636;color:#fff;font-size:12px;font-weight:700}
+.dupn{display:block;margin-top:3px;font-size:12px;color:#a31d1d}
 .mc5{--mb:#d5d9e3;--mc:#7b869d;--mbg:#f3f5f9;--mt:#4a566e}
 
 .calnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
@@ -531,7 +536,7 @@ details.sec.s6.on .adm{background:#dcf5ea;color:#0f6b52}
     <div class="panel" id="mNext"></div>
     <div class="bar" style="margin-top:4px">
       <input type="text" id="mQ" placeholder="Cari nomor, sekolah, PIC…" style="max-width:300px">
-      <select id="mF" style="width:auto"><option value="">Semua status</option><option>Menunggu jadwal</option><option>Terjadwal</option><option>Selesai</option><option>Dibatalkan</option></select>
+      <select id="mF" style="width:auto"><option value="">Semua status</option><option>Menunggu jadwal</option><option>Terjadwal</option><option>Selesai</option><option>Dibatalkan</option><option value="__dup">Data ganda</option></select>
     </div>
     <div class="tbl" style="max-height:none"><table id="mTbl"></table></div>
     <p class="note">Tombol <b>Google Calendar</b> membuka Google Calendar dengan acara yang sudah terisi (judul, tanggal, jam, tautan); tinggal klik Simpan di sana. Untuk memasukkan banyak jadwal sekaligus, unduh berkas .ics lalu impor di Google Calendar. Untuk surat pemberitahuan, isi tanggal dan jam di tabel setelah jadwal disepakati.</p>
@@ -1322,9 +1327,15 @@ function icsOf(list){
   list.forEach(e=>{L.push('BEGIN:VEVENT','UID:'+e.id+'@mpm-wss2027','DTSTAMP:'+now,'DTSTART:'+fU(toUTC(e)),'DTEND:'+fU(endUTC(e)),'SUMMARY:'+icsEsc(evTitle(e)),'DESCRIPTION:'+icsEsc(evDesc(e)),'LOCATION:'+icsEsc(e.tempat||e.media||''),'END:VEVENT')});
   L.push('END:VCALENDAR');return L.join('\r\n');
 }
+const dupKey=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function dupMap(){ // id -> daftar surat lain ke sekolah dan penerima yang sama
+  const g={};LOG.forEach(e=>{const s=dupKey(e.sekolah);if(!s)return;const k=s+'|'+dupKey(e.orang);(g[k]=g[k]||[]).push(e)});
+  const m={};Object.values(g).forEach(a=>{if(a.length>1)a.forEach(e=>{m[e.id]=a.filter(x=>x.id!==e.id)})});return m;
+}
 function monSorted(){
   const q=($('mQ').value||'').trim().toLowerCase(),f=$('mF').value;
-  return LOG.filter(e=>(!f||e.status===f)&&(!q||[e.nomor,e.sekolah,e.orang,e.jab,e.pic,e.media].join(' ').toLowerCase().includes(q)))
+  const dm=f==='__dup'?dupMap():null;
+  return LOG.filter(e=>(!f||(dm?!!dm[e.id]:e.status===f))&&(!q||[e.nomor,e.sekolah,e.orang,e.jab,e.pic,e.media].join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>{const ka=hasJadwal(a)?a.tglSesi+a.jamMulai:'9999',kb=hasJadwal(b)?b.tglSesi+b.jamMulai:'9999';return ka<kb?-1:ka>kb?1:a.nomor<b.nomor?-1:1});
 }
 const isVis=e=>e&&e.media==='Kunjungan Sekolah';
@@ -1346,7 +1357,7 @@ function renderMon(){
   const today=new Date().toISOString().slice(0,10);
   const cnt=s=>LOG.filter(e=>e.status===s).length;
   const week=LOG.filter(e=>e.status==='Terjadwal'&&hasJadwal(e)&&e.tglSesi>=today&&e.tglSesi<=new Date(Date.now()+7*864e5).toISOString().slice(0,10)).length;
-  $('mChips').innerHTML=[['mc1',LOG.length,'Total surat'],['mc2',cnt('Terjadwal'),'Meeting terjadwal'],['mc3',cnt('Menunggu jadwal'),'Menunggu jadwal'],['mc5',cnt('Selesai'),'Sudah meeting (Selesai)'],['mc4',LOG.filter(e=>e.status!=='Selesai'&&e.status!=='Dibatalkan').length,'Belum meeting']].map(c=>'<div class="mchip '+c[0]+'"><b>'+c[1]+'</b><span>'+c[2]+'</span></div>').join('');
+  $('mChips').innerHTML=[['mc1',LOG.length,'Total surat'],['mc2',cnt('Terjadwal'),'Meeting terjadwal'],['mc3',cnt('Menunggu jadwal'),'Menunggu jadwal'],['mc5',cnt('Selesai'),'Sudah meeting (Selesai)'],['mc4',LOG.filter(e=>e.status!=='Selesai'&&e.status!=='Dibatalkan').length,'Belum meeting']].concat(Object.keys(dupMap()).length?[['mc6',Object.keys(dupMap()).length,'Data ganda']]:[]).map(c=>'<div class="mchip '+c[0]+'"><b>'+c[1]+'</b><span>'+c[2]+'</span></div>').join('');
   const nx=LOG.filter(e=>e.status==='Terjadwal'&&hasJadwal(e)&&e.tglSesi>=today).sort((a,b)=>(a.tglSesi+a.jamMulai)<(b.tglSesi+b.jamMulai)?-1:1).slice(0,4);
   {const n=new Date(),L2=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),td=L2(n),e14=L2(new Date(n.getFullYear(),n.getMonth(),n.getDate()+14)),ym=td.slice(0,7);
   const up=LOG.filter(e=>e.status==='Terjadwal'&&hasJadwal(e)).sort((a,b)=>(a.tglSesi+a.jamMulai)<(b.tglSesi+b.jamMulai)?-1:1);
@@ -1354,12 +1365,13 @@ function renderMon(){
   window._mnAll=window._mnAll||{};
   const col=(t,l,em,k)=>{const all=!!window._mnAll[k],sh=all?l:l.slice(0,3);return '<div class="mncol"><h3>'+t+' <span class="cnt">'+l.length+'</span></h3>'+(l.length?'<div class="mnl'+(all?' all':'')+'">'+sh.map(card).join('')+'</div>'+(l.length>3?'<button type="button" class="mnmore" data-mn="'+k+'">'+(all?'Tampilkan 3 saja':'Tampilkan semua ('+l.length+')')+'</button>':''):'<p class="note" style="margin:0">'+em+'</p>')+'</div>'};
   $('mNext').innerHTML='<div class="mn3">'+col('Meeting terdekat',up.filter(e=>e.tglSesi>=td),'Belum ada meeting terjadwal.',0)+col('Meeting 2 minggu ini',up.filter(e=>e.tglSesi>=td&&e.tglSesi<=e14),'Tidak ada meeting dalam 14 hari ke depan.',1)+col('Meeting dalam bulan ini',up.filter(e=>e.tglSesi.slice(0,7)===ym),'Tidak ada meeting bulan ini.',2)+'</div>'}
-  const rows=monSorted();
+  const rows=monSorted(),DM=dupMap();
   $('mTbl').innerHTML='<thead><tr><th>No</th><th>Nomor surat</th><th>Ditujukan kepada</th><th>Tanggal surat</th><th>Jenis</th><th>Jadwal meeting</th><th>Sudah meeting?</th><th>Kegiatan</th><th>PIC</th><th>Status</th><th>Belum lengkap</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody>'+
   (rows.length?rows.map((e,n)=>{
     const sc=['Menunggu jadwal','Terjadwal','Selesai','Dibatalkan'].indexOf(e.status)+1||1;
-    return '<tr class="rs'+sc+'" data-id="'+e.id+'"><td>'+(n+1)+'</td><td><b>'+esc(e.nomor)+'</b></td>'
-    +'<td><b>'+esc(e.sekolah)+'</b><br>'+esc(e.jab)+(e.orang?'<br>'+esc(e.orang):'')+'</td>'
+    const dp=DM[e.id];
+    return '<tr class="rs'+sc+(dp?' dup':'')+'" data-id="'+e.id+'"><td>'+(n+1)+'</td><td><b>'+esc(e.nomor)+'</b></td>'
+    +'<td><b>'+esc(e.sekolah)+'</b><br>'+esc(e.jab)+(e.orang?'<br>'+esc(e.orang):'')+(dp?'<br><span class="dupb">⚠ Data ganda</span><span class="dupn">Ada '+dp.length+' surat lain ke penerima yang sama: '+dp.map(x=>esc(x.nomor)+' ('+esc(x.jenis)+')').join(', ')+'</span>':'')+'</td>'
     +'<td>'+esc(fmtLong(e.tglSurat))+'</td><td>'+esc(e.jenis)+'</td>'
     +'<td><input type="date" data-f="tglSesi" value="'+esc(e.tglSesi)+'"><div class="jam"><input type="text" data-f="jamMulai" placeholder="09:00" maxlength="8" value="'+esc(e.jamMulai)+'"><input type="text" data-f="jamSelesai" placeholder="11:00" maxlength="8" value="'+esc(e.jamSelesai)+'"><select data-f="zona">'+['WIB','WITA','WIT'].map(z=>'<option'+(z===e.zona?' selected':'')+'>'+z+'</option>').join('')+'</select></div></td>'
     +'<td>'+meetCell(e,today)+'</td>'
@@ -1368,7 +1380,7 @@ function renderMon(){
     +'<td><span class="st s'+sc+'">'+esc(e.status)+'</span><br><select data-f="status" style="margin-top:4px">'+STAT.map(z=>'<option'+(z===e.status?' selected':'')+'>'+z+'</option>').join('')+'</select></td>'
     +'<td>'+(missOf(e).length?'<span class="miss">'+esc(missOf(e).join(', '))+'</span>':'<span class="okc">Lengkap</span>')+'</td>'
     +'<td><input type="text" data-f="catatan" value="'+esc(e.catatan)+'" placeholder="Catatan" style="min-width:130px"></td>'
-    +'<td style="white-space:nowrap">'+(hasJadwal(e)?'<a class="btn sm" target="_blank" rel="noopener" href="'+esc(gcalUrl(e))+'">Google Calendar</a>':'<span class="note">Isi tanggal dan jam</span>')+'<br><button class="btn sm" type="button" data-del="1">Hapus</button></td></tr>';
+    +'<td style="white-space:nowrap">'+(hasJadwal(e)?'<a class="btn sm" target="_blank" rel="noopener" href="'+esc(gcalUrl(e))+'">Google Calendar</a>':'<span class="note">Isi tanggal dan jam</span>')+'<br><button class="btn sm" type="button" data-del="1">Hapus</button>'+(dp?'<br><button class="btn sm" type="button" data-keep="1" title="Hapus surat ganda lainnya, sisakan yang ini">Sisakan yang ini saja</button>':'')+'</td></tr>';
   }).join(''):'<tr><td colspan="13" style="padding:22px;text-align:center;color:#5a6783">Belum ada surat tercatat. Simpan PDF, cetak, atau klik “Catat surat yang sedang dibuka”.</td></tr>')+'</tbody>';
 }
 $('mTbl').addEventListener('change',ev=>{
@@ -1385,6 +1397,11 @@ $('mTbl').addEventListener('change',ev=>{
 $('mTbl').addEventListener('keydown',ev=>{window._monTab=ev.key==='Tab'&&!ev.shiftKey});
 $('mTbl').addEventListener('mousedown',()=>{window._monTab=false});
 $('mTbl').addEventListener('click',ev=>{
+  if(ev.target.closest('[data-keep]')){
+    const id=ev.target.closest('tr').getAttribute('data-id'),dp=dupMap()[id];if(!dp||!dp.length)return;
+    askOk('Data ganda: sisakan surat ini dan hapus '+dp.length+' surat lain ('+dp.map(x=>x.nomor).join(', ')+')? Tindakan ini tidak bisa dibatalkan.','Ya, sisakan satu').then(ok=>{if(!ok)return;const rm=new Set(dp.map(x=>x.id));LOG=LOG.filter(x=>!rm.has(x.id));saveLog();renderMon();toast(dp.length+' surat ganda dihapus')});
+    return;
+  }
   if(!ev.target.closest('[data-del]'))return;
   const tr=ev.target.closest('tr'),id=tr.getAttribute('data-id'),e=LOG.find(x=>x.id===id);if(!e)return;
   askOk('Hapus catatan surat '+e.nomor+' ('+e.sekolah+')?','Ya, hapus').then(ok=>{if(!ok)return;LOG=LOG.filter(x=>x.id!==id);saveLog();renderMon()});
