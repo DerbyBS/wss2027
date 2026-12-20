@@ -508,7 +508,11 @@ details.sec.s6.on .adm{background:#dcf5ea;color:#0f6b52}
 <div class="stage" id="prStage"><div class="bar"><select id="prJump" style="width:auto" aria-label="Lompat ke halaman"><option value="1">Lompat ke halaman…</option></select><select id="prZoom" style="width:auto" aria-label="Zoom"><option value="fit">Zoom: pas layar</option><option value="1.5">150%</option><option value="1">100%</option><option value="0.75">75%</option></select></div><div id="prPages"></div></div>
 </div></div>
 <div id="cal" hidden>
-  <div class="monwrap">
+  <div class="monwrap" id="calLive" style="max-width:none">
+    <div class="monhead"><div><h2>Kalender WSS 2027</h2><p class="note">Kalender live dari database WSS: otomatis ikut berubah saat jadwal diubah di aplikasi WSS Follow Up. Hanya lihat. <a href="https://script.google.com/macros/s/AKfycbxQZNS8n5g97Ei3LfEn9FZex1FD3uehFEO8egog6-r-VoxVSiFiDCPO9r_XuR7d_jo8vQ/exec?v=kalender" target="_blank" rel="noopener">Buka layar penuh ↗</a></p></div></div>
+    <iframe title="Kalender WSS 2027" src="https://script.google.com/macros/s/AKfycbxQZNS8n5g97Ei3LfEn9FZex1FD3uehFEO8egog6-r-VoxVSiFiDCPO9r_XuR7d_jo8vQ/exec?v=kalender" loading="lazy" style="width:100%;height:calc(100vh - 170px);min-height:640px;border:1px solid #d6dbe6;border-radius:10px;background:#fff"></iframe>
+  </div>
+  <div class="monwrap" style="display:none">
     <div class="monhead"><div>
       <h2>Kalender</h2>
       <p class="note">Kalender menampilkan jadwal sesi pemaparan dari tab Pemantauan.</p>
