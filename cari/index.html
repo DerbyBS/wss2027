@@ -201,9 +201,9 @@ function yDraw(){
   if(Y.fromDb&&Y.list.length)h+='<div class="note">Hasil dari Database. Yayasan yang dicari tidak ada? <button class="btn sm" id="goPortal" type="button">Cari di portal</button></div>';
   $('outY').innerHTML=h||'<div class="muted">Ketik nama atau kode di atas, lalu tekan Cari.</div>';
 }
-function npypList(q){var t=String(q||'').split(/[\s,;]+/).filter(Boolean),u=[],seen={};
-  if(!t.length||!t.every(function(x){return /^[A-Za-z]{2}\d{4}$/.test(x)}))return t.length===1?t:[];
-  t.forEach(function(x){x=x.toUpperCase();if(!seen[x]){seen[x]=1;u.push(x)}});return u}
+function npypList(q){q=String(q||'').trim();
+  if(q&&q.replace(/[A-Za-z]{2}\d{4}|[\s,;]+/g,'')===''){var t=q.match(/[A-Za-z]{2}\d{4}/g)||[],u=[],seen={};t.forEach(function(x){x=x.toUpperCase();if(!seen[x]){seen[x]=1;u.push(x)}});return u}
+  return q?[q]:[]}
 function ySearch(){
   var q=$('qY').value.trim();if(!q)return toast('Ketik nama atau kode dulu',true);
   Y.q=q;Y.fromDb=true;Y.missing=[];
@@ -275,7 +275,7 @@ function rekapMany(list){
 }
 $('cSave').onclick=function(){cfgSave();toast('Pengaturan disimpan')};
 $('cTest').onclick=function(){call({action:'ping'}).then(function(j){toast(j.ok?'Terhubung ke Google Sheet':(j.error||'Gagal'),!j.ok)}).catch(function(e){toast('Gagal terhubung: '+e.message,true)})};
-function goRekap(){var t=String($('cQ').value||'').split(/[\s,;]+/).filter(Boolean);var u=[],seen={};t.forEach(function(x){var k=x.toUpperCase();if(!seen[k]){seen[k]=1;u.push(x)}});if(!u.length)return toast('Isi NPYP dulu',true);rekapMany(u)}
+function goRekap(){var u=npypList($('cQ').value);if(!u.length)return toast('Isi NPYP dulu',true);rekapMany(u)}
 $('cGo').onclick=goRekap;
 $('cQ').onkeydown=function(e){if(e.key==='Enter')goRekap()};
 
