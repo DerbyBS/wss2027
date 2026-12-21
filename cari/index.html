@@ -5,71 +5,99 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cari Yayasan dan Sekolah · MPM</title>
 <style>
-:root{--bg:#f7f8fb;--panel:#fff;--ink:#172033;--ink2:#46506a;--muted:#6b7488;--line:#dfe3ec;--accent:#3b4fd8;--accent-d:#2f3fb0;--accent-soft:#eceefc;--r:12px}
+:root{--bg:#eef1f8;--panel:#fff;--ink:#172033;--ink2:#46506a;--muted:#6b7488;--line:#dfe3ec;--accent:#3b4fd8;--accent-d:#2f3fb0;--accent-soft:#eceefc;--green:#12a37f;--r:14px}
 *{box-sizing:border-box}
 html,body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
-.wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-header .logo{width:38px;height:38px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:19px;flex:none}
-h1{margin:0;font-size:19px;letter-spacing:-.3px}
-header small{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-top:1px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
-.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.btn{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;font:inherit;font-weight:500;color:var(--ink);text-decoration:none;display:inline-block}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 60px}
+.hero{background:linear-gradient(120deg,#2b3aa8 0%,#3b4fd8 55%,#5b6cf0 100%);color:#fff;margin:0 -16px 0;padding:26px 16px 58px;position:relative;overflow:hidden}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero:before{width:260px;height:260px;right:-60px;top:-110px}.hero:after{width:150px;height:150px;right:150px;bottom:-90px}
+.hero-in{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:16px;position:relative;z-index:1;flex-wrap:wrap}
+.hero .logo{width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:27px;flex:none}
+h1{margin:0;font-size:23px;letter-spacing:-.4px}
+.hero small{display:block;color:#dfe4ff;font-size:13px;font-weight:400;margin-top:3px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.pills span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 8px 28px rgba(30,40,100,.10);margin-top:-34px;position:relative;z-index:2}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.tabs .btn{padding:13px 14px;font-size:15px;font-weight:700;border-radius:12px;border:2px solid var(--line);background:#f8f9fd;text-align:center}
+.tabs .btn.pri{background:linear-gradient(120deg,#3b4fd8,#5565e8);border-color:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(59,79,216,.3)}
+.btn{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;font:inherit;font-weight:500;color:var(--ink);text-decoration:none;display:inline-block;transition:.12s}
 .btn:hover{border-color:#c4cadb;background:#fafbfd}
 .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.pri:hover{background:var(--accent-d)}
-.btn.sm{padding:3px 9px;font-size:12px}
+.btn.sm{padding:4px 10px;font-size:12px}
 .btn:disabled{opacity:.5;cursor:default}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px;align-items:center}
-.bar input[type=search]{flex:1 1 320px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit}
+.divider{height:1px;background:linear-gradient(90deg,transparent,#cfd5e6,transparent);margin:16px 0;border:0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px;align-items:center}
+.bar input[type=search]{flex:1 1 320px;min-width:0;border:2px solid var(--line);border-radius:10px;padding:11px 13px;font:inherit;font-size:15px}
 .bar input[type=search],.cfg input,.cfg select{background:#fff;color:var(--ink)}
+.bar .btn.pri{padding:10px 20px;border-radius:10px;font-weight:700}
 .cfg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-.cfg input,.cfg select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;min-width:0}
-.bar input:focus,textarea:focus,.cfg input:focus{outline:2px solid #c9cffa;border-color:var(--accent)}
+.cfg input,.cfg select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;min-width:0}
+.bar input:focus,textarea:focus,.cfg input:focus{outline:3px solid #c9cffa;border-color:var(--accent)}
 .muted{color:var(--muted)}
-.note{background:#faf7ff;border:1px dashed #cdbcf0;border-radius:9px;padding:9px 12px;margin:0 0 12px;font-size:12.5px}
-.tag{font-size:10.5px;background:#eceef5;color:#4b5568;border-radius:5px;padding:1px 6px;font-weight:600;white-space:nowrap}
+.note{background:#faf7ff;border:1px solid #e3d8f7;border-left:4px solid #9b7fe0;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:12.5px}
+#demo{background:#fff8e6;border-color:#f3dfa6;border-left-color:#f0b429}
+.rk{background:#f1f6ff;border:1px solid #c5d8f7;border-left:4px solid #3b82f6;border-radius:12px;padding:0;margin:0 0 16px;overflow:hidden}
+.rk summary{cursor:pointer;padding:12px 16px;font-size:14px;background:#e4eefd;color:#1d4aa8;list-style:none;display:flex;align-items:center;gap:8px}
+.rk summary::-webkit-details-marker{display:none}
+.rk summary:after{content:"▾";margin-left:auto;color:#5a7fc4}
+.rk[open] summary:after{content:"▴"}
+.rk-b{padding:6px 16px 14px}
+.step{display:flex;gap:10px;align-items:flex-start;padding:10px 0}
+.step+.step{border-top:1px dashed #b8cdee}
+.step .n{flex:none;width:24px;height:24px;border-radius:50%;background:#3b82f6;color:#fff;font-weight:700;font-size:12px;display:grid;place-items:center;margin-top:6px}
+.step .cfg{margin:0;flex:1}
+.tag{font-size:10.5px;background:#eceef5;color:#4b5568;border-radius:6px;padding:2px 7px;font-weight:700;white-space:nowrap}
 .tag.rec{background:#e4f6f0;color:#0d7a4d}
 .tag.me{background:var(--accent-soft);color:var(--accent-d)}
-.sec{border:1px solid #cdd2f6;border-left:4px solid #4f5bd5;border-radius:10px;margin-bottom:14px;background:#fff;overflow:hidden}
-.sec.g{border-color:#bfe8db;border-left-color:#12a37f}
-.sec-t{background:#eceefd;color:#3640a8;padding:8px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
-.sec.g .sec-t{background:#e4f6f0;color:#0b7a5d}
-.sec-b{padding:12px 14px}
-.head{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}
-.row{display:flex;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid #edf0f6}
+.sec{border:1px solid #cdd2f6;border-radius:12px;margin-bottom:18px;background:#fff;overflow:hidden;box-shadow:0 2px 8px rgba(40,50,120,.06)}
+.sec.g{border-color:#bfe8db}
+.sec-t{background:linear-gradient(90deg,#e6e9ff,#f1f3ff);color:#3640a8;padding:9px 16px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.9px;border-bottom:1px solid #cdd2f6}
+.sec.g .sec-t{background:linear-gradient(90deg,#d9f3ea,#ecf9f4);color:#0b7a5d;border-bottom-color:#bfe8db}
+.sec-b{padding:14px 16px;border-bottom:1px solid #e6e9f4}
+.head{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:2px}
+.head b{font-size:16px}
+.row{display:flex;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid #e6e9f4;transition:.1s}
+.row:nth-child(even){background:#fafbfe}
+.row:hover{background:#f1f4ff}
 .row:first-child{border-top:0}
 .row .sn{flex:1;min-width:0}
-.row .sn small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
-.act{display:flex;gap:6px;flex:none}
+.row .sn small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.act{display:flex;gap:6px;flex:none;flex-wrap:wrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.chips .tag{font-size:12.5px;padding:2px 8px}
+.chips .tag{font-size:12.5px;padding:3px 9px}
 textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#172033;color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;display:none;z-index:9}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#172033;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;display:none;z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .toast.err{background:#b3261e}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{padding:7px 10px;border-top:1px solid #edf0f6;text-align:left}
 th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);border-top:0}
-@media(max-width:600px){.row{flex-wrap:wrap}.act{width:100%}}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+@media(max-width:600px){.row{flex-wrap:wrap}.act{width:100%}.pills{margin-left:0}.tabs .btn{font-size:13px;padding:11px 8px}}
 </style>
 </head>
 <body>
+<div class="hero"><div class="hero-in"><div class="logo">🔎</div><div><h1>Cari Yayasan dan Sekolah</h1><small>Medan Pustaka Mas · cari NPYP, NPSN, sekolah naungan, dan jumlah siswa</small></div><div class="pills"><span>🔍 Cari</span><span>📋 Salin ke Excel</span><span>📊 Rekap ke Sheet</span></div></div></div>
 <div class="wrap">
-<header><div class="logo">🔎</div><div><h1>Cari Yayasan dan Sekolah<small>Medan Pustaka Mas · cari NPYP, NPSN, sekolah naungan, dan jumlah siswa</small></div></header>
 
 <div class="panel">
   <div class="tabs">
     <button class="btn pri" id="tY" type="button">🏛 Cari Yayasan</button>
     <button class="btn" id="tS" type="button">🏫 Cari NPSN / Sekolah</button>
   </div>
-  <div class="note" id="demo">Pratinjau: memakai data contoh. Coba cari <b>contoh</b>, <b>ZZ1001</b>, <b>bina bangsa</b>, atau <b>wage</b>. Setelah disetujui, pencarian dihubungkan ke tab Database dan portal Kemendikdasmen.</div>
+  <div class="note" id="demo">⚠️ <b>Pratinjau:</b> pencarian memakai data contoh. Coba cari <b>contoh</b>, <b>ZZ1001</b>, <b>bina bangsa</b>, atau <b>wage</b>. Kotak <b>Rekap langsung</b> di bawah sudah memakai data asli.</div>
 
-  <details class="note" id="cfgBox" style="background:#f4f8ff;border-color:#b9cdf2"><summary><b>Pengaturan Rekap ke Google Sheet "Rekap Existing 2027"</b></summary>
-    <div class="cfg"><input id="cTok" type="password" placeholder="Token (diisi sekali)" autocomplete="off"><input id="cNama" placeholder="Nama pengisi"><select id="cStat"><option>Existing</option><option>Baru</option><option>Prospek</option><option>Tidak aktif</option></select><input id="cCat" placeholder="Catatan (opsional)" style="flex:1 1 180px"><button class="btn sm" id="cSave" type="button">Simpan</button><button class="btn sm" id="cTest" type="button">Tes koneksi</button></div>
-    <div class="cfg"><input id="cQ" placeholder="Rekap langsung: ketik NPYP (contoh AH4480)" style="flex:1 1 260px"><button class="btn pri sm" id="cGo" type="button">Rekap ke Sheet</button></div>
-    <div class="muted" style="font-size:12px">Rekap mengambil data terbaru dari portal Kemendikdasmen dan Sekolah Kita. Merekap NPYP yang sama lagi akan mengganti baris lama. Token tersimpan di browser ini saja.</div>
+  <details class="rk" id="cfgBox"><summary><b>📊 Rekap ke Google Sheet "Rekap Existing 2027"</b></summary>
+   <div class="rk-b">
+    <div class="step"><span class="n">1</span><div class="cfg"><input id="cTok" type="password" placeholder="Token (diisi sekali)" autocomplete="off"><input id="cNama" placeholder="Nama pengisi"><select id="cStat"><option>Existing</option><option>Baru</option><option>Prospek</option><option>Tidak aktif</option></select><input id="cCat" placeholder="Catatan (opsional)" style="flex:1 1 180px"><button class="btn sm" id="cSave" type="button">Simpan</button><button class="btn sm" id="cTest" type="button">Tes koneksi</button></div></div>
+    <div class="step"><span class="n">2</span><div class="cfg"><input id="cQ" placeholder="Rekap langsung: ketik NPYP (contoh AH4480)" style="flex:1 1 260px"><button class="btn pri sm" id="cGo" type="button">Rekap ke Sheet</button></div></div>
+    <div class="muted" style="font-size:12px;padding-top:6px;border-top:1px dashed #b8cdee">Rekap mengambil data terbaru dari portal Kemendikdasmen dan Sekolah Kita. Merekap NPYP yang sama lagi akan mengganti baris lama. Token tersimpan di browser ini saja.</div>
+   </div>
   </details>
+
+  <hr class="divider">
 
   <div id="boxY">
     <div class="muted" style="font-size:13px">Ketik nama yayasan, nama sekolah, NPYP, atau NPSN. Hasil memuat daftar sekolah naungan lengkap dengan NPSN dan jenjangnya.</div>
@@ -287,5 +315,6 @@ $('outS').addEventListener('click',function(e){
   else if(a==='read'){S.paste=$('paste').value;S.parsed=parseSiswa(S.paste);if(!S.parsed)toast('Tabel belum terbaca. Tempel tabel Tingkat dan Jumlah.',true);sDraw()}
 });
 </script>
+<footer>Medan Pustaka Mas · data dari portal Kemendikdasmen dan Sekolah Kita</footer>
 </body>
 </html>
