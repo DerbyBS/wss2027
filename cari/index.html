@@ -88,7 +88,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
     <button class="btn pri" id="tY" type="button">🏛 Cari Yayasan</button>
     <button class="btn" id="tS" type="button">🏫 Cari NPSN / Sekolah</button>
   </div>
-  <div class="note" id="demo">ℹ️ <b>Cari Yayasan</b> memakai data asli dari portal Kemendikdasmen (isi token di Pengaturan Rekap dulu). Tab <b>Cari NPSN / Sekolah</b> memakai data Sekolah Kita. Keduanya punya tombol rekap semua hasil.</div>
+  <div class="note" id="demo" style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1">ℹ️ <b>Cari Yayasan</b> memakai data asli dari portal Kemendikdasmen (isi token di Pengaturan Rekap dulu). Tab <b>Cari NPSN / Sekolah</b> memakai data Sekolah Kita. Keduanya punya tombol rekap semua hasil.</div><button class="btn sm" id="demoHide" type="button" title="Sembunyikan" style="flex:none">Sembunyikan ✕</button></div>
 
   <details class="rk" id="cfgBox"><summary><b>⚙️ Pengaturan Rekap ke Google Sheet "Rekap Existing 2027"</b></summary>
    <div class="rk-b">
@@ -353,6 +353,8 @@ function rekapSekolah(list){
   next();
 }
 function pick(n){}
+try{if(localStorage.getItem('rk_demo')==='1')$('demo').style.display='none'}catch(e){}
+$('demoHide').onclick=function(){$('demo').style.display='none';try{localStorage.setItem('rk_demo','1')}catch(e){}};
 $('goS').onclick=sSearch;
 $('qS').onkeydown=function(e){if(e.key==='Enter')sSearch()};
 function google(){var q=($('qS').value||S.q||'').trim();if(!q)return toast('Ketik nama sekolah dulu',true);window.open('https://www.google.com/search?q='+encodeURIComponent('nomor NPSN sekolah '+q),'_blank','noopener')}
