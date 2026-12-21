@@ -95,10 +95,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
     <div class="step"><span class="n">1</span><div style="flex:1;min-width:0"><div id="cfgSum" class="cfg" style="display:none;margin:0"><span class="muted" id="cfgTxt"></span><button class="btn sm" id="cEdit" type="button">Ubah</button></div><div class="cfg" id="cfg1"><input id="cTok" type="password" placeholder="Token (diisi sekali)" autocomplete="off"><input id="cNama" placeholder="Nama pengisi"><select id="cStat"><option>Existing</option><option>Baru</option><option>Prospek</option><option>Tidak aktif</option></select><input id="cCat" placeholder="Catatan (opsional)" style="flex:1 1 180px"><button class="btn sm" id="cSave" type="button">Simpan</button><button class="btn sm" id="cTest" type="button">Tes koneksi</button><button class="btn sm" id="cHide" type="button">Sembunyikan ▴</button></div></div></div>
    </div>
   </details>
-  <div class="sec" id="rekapLangsung"><div class="sec-t">Rekap langsung ke Google Sheet</div><div class="sec-b" style="border-bottom:0">
-   <div class="cfg"><input id="cQ" placeholder="Satu atau beberapa NPYP (contoh AH4480, AH4481)" style="flex:1 1 260px"><button class="btn pri sm" id="cGo" type="button">Rekap ke Sheet</button></div>
-   <div class="muted" style="font-size:12px;margin-top:8px">Rekap mengambil data terbaru dari portal Kemendikdasmen dan Sekolah Kita. Merekap NPYP yang sama lagi akan mengganti baris lama. Token tersimpan di browser ini saja.</div>
-  </div></div>
+  <div class="muted" style="font-size:12px;margin:-6px 0 16px">Rekap mengambil data terbaru dari portal Kemendikdasmen dan Sekolah Kita. Merekap yang sama lagi akan mengganti baris lama. Token tersimpan di browser ini saja.</div>
 
   <hr class="divider">
 
@@ -294,9 +291,6 @@ $('cHide').onclick=function(){cfgSave();cfgView(true)};
 $('cEdit').onclick=function(){cfgView(false)};
 if(ls('rk_tok')&&ls('rk_nama'))cfgView(true);
 $('cTest').onclick=function(){call({action:'ping'}).then(function(j){toast(j.ok?'Terhubung ke Google Sheet':(j.error||'Gagal'),!j.ok)}).catch(function(e){toast('Gagal terhubung: '+e.message,true)})};
-function goRekap(){var u=npypList($('cQ').value);if(!u.length)return toast('Isi NPYP dulu',true);rekapMany(u)}
-$('cGo').onclick=goRekap;
-$('cQ').onkeydown=function(e){if(e.key==='Enter')goRekap()};
 
 /* ---- Cari Sekolah ---- */
 var S={q:'',res:[],sel:null,paste:'',parsed:null};
