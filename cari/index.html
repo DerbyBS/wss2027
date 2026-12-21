@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cari Yayasan dan Sekolah · MPM</title>
+<style>
+:root{--bg:#f7f8fb;--panel:#fff;--ink:#172033;--ink2:#46506a;--muted:#6b7488;--line:#dfe3ec;--accent:#3b4fd8;--accent-d:#2f3fb0;--accent-soft:#eceefc;--r:12px}
+*{box-sizing:border-box}
+html,body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+header .logo{width:38px;height:38px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:19px;flex:none}
+h1{margin:0;font-size:19px;letter-spacing:-.3px}
+header small{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-top:1px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.btn{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;font:inherit;font-weight:500;color:var(--ink);text-decoration:none;display:inline-block}
+.btn:hover{border-color:#c4cadb;background:#fafbfd}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{background:var(--accent-d)}
+.btn.sm{padding:3px 9px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px;align-items:center}
+.bar input[type=search]{flex:1 1 320px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit}
+.bar input[type=search],.cfg input,.cfg select{background:#fff;color:var(--ink)}
+.cfg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.cfg input,.cfg select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;min-width:0}
+.bar input:focus,textarea:focus,.cfg input:focus{outline:2px solid #c9cffa;border-color:var(--accent)}
+.muted{color:var(--muted)}
+.note{background:#faf7ff;border:1px dashed #cdbcf0;border-radius:9px;padding:9px 12px;margin:0 0 12px;font-size:12.5px}
+.tag{font-size:10.5px;background:#eceef5;color:#4b5568;border-radius:5px;padding:1px 6px;font-weight:600;white-space:nowrap}
+.tag.rec{background:#e4f6f0;color:#0d7a4d}
+.tag.me{background:var(--accent-soft);color:var(--accent-d)}
+.sec{border:1px solid #cdd2f6;border-left:4px solid #4f5bd5;border-radius:10px;margin-bottom:14px;background:#fff;overflow:hidden}
+.sec.g{border-color:#bfe8db;border-left-color:#12a37f}
+.sec-t{background:#eceefd;color:#3640a8;padding:8px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+.sec.g .sec-t{background:#e4f6f0;color:#0b7a5d}
+.sec-b{padding:12px 14px}
+.head{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}
+.row{display:flex;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid #edf0f6}
+.row:first-child{border-top:0}
+.row .sn{flex:1;min-width:0}
+.row .sn small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.act{display:flex;gap:6px;flex:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chips .tag{font-size:12.5px;padding:2px 8px}
+textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#172033;color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;display:none;z-index:9}
+.toast.err{background:#b3261e}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 10px;border-top:1px solid #edf0f6;text-align:left}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);border-top:0}
+@media(max-width:600px){.row{flex-wrap:wrap}.act{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">🔎</div><div><h1>Cari Yayasan dan Sekolah<small>Medan Pustaka Mas · cari NPYP, NPSN, sekolah naungan, dan jumlah siswa</small></div></header>
+
+<div class="panel">
+  <div class="tabs">
+    <button class="btn pri" id="tY" type="button">🏛 Cari Yayasan</button>
+    <button class="btn" id="tS" type="button">🏫 Cari NPSN / Sekolah</button>
+  </div>
+  <div class="note" id="demo">Pratinjau: memakai data contoh. Coba cari <b>contoh</b>, <b>ZZ1001</b>, <b>bina bangsa</b>, atau <b>wage</b>. Setelah disetujui, pencarian dihubungkan ke tab Database dan portal Kemendikdasmen.</div>
+
+  <details class="note" id="cfgBox" style="background:#f4f8ff;border-color:#b9cdf2"><summary><b>Pengaturan Rekap ke Google Sheet "Rekap Existing 2027"</b></summary>
+    <div class="cfg"><input id="cTok" type="password" placeholder="Token (diisi sekali)" autocomplete="off"><input id="cNama" placeholder="Nama pengisi"><select id="cStat"><option>Existing</option><option>Baru</option><option>Prospek</option><option>Tidak aktif</option></select><input id="cCat" placeholder="Catatan (opsional)" style="flex:1 1 180px"><button class="btn sm" id="cSave" type="button">Simpan</button><button class="btn sm" id="cTest" type="button">Tes koneksi</button></div>
+    <div class="cfg"><input id="cQ" placeholder="Rekap langsung: ketik NPYP (contoh AH4480)" style="flex:1 1 260px"><button class="btn pri sm" id="cGo" type="button">Rekap ke Sheet</button></div>
+    <div class="muted" style="font-size:12px">Rekap mengambil data terbaru dari portal Kemendikdasmen dan Sekolah Kita. Merekap NPYP yang sama lagi akan mengganti baris lama. Token tersimpan di browser ini saja.</div>
+  </details>
+
+  <div id="boxY">
+    <div class="muted" style="font-size:13px">Ketik nama yayasan, nama sekolah, NPYP, atau NPSN. Hasil memuat daftar sekolah naungan lengkap dengan NPSN dan jenjangnya.</div>
+    <div class="bar"><input type="search" id="qY" placeholder="Nama yayasan atau sekolah, NPYP, atau NPSN"><button class="btn pri" id="goY" type="button">Cari</button></div>
+    <div id="outY"><div class="muted">Ketik nama atau kode di atas, lalu tekan Cari.</div></div>
+  </div>
+
+  <div id="boxS" hidden>
+    <div class="muted" style="font-size:13px">Ketik nama sekolah, kata kunci, atau NPSN. Hasil teratas ditandai <b>Rekomendasi</b>. Belum tahu NPSN-nya? Klik <b>Cari NPSN di Google</b>.</div>
+    <div class="bar"><input type="search" id="qS" placeholder="Nama sekolah, kata kunci, atau NPSN"><button class="btn pri" id="goS" type="button">Cari</button><button class="btn" id="gg" type="button">Cari NPSN di Google ↗</button></div>
+    <div id="outS"><div class="muted">Ketik nama sekolah atau NPSN di atas, lalu tekan Cari.</div></div>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ====== Sumber data. Di pratinjau memakai data contoh. Saat live, bagian ini diganti pemanggilan ke Database dan portal. ====== */
+var KCOLS=['1-2','3-4','5-6','7','8','9','10','11','12','lainnya'];
+var SCHOOLS=[
+ {npsn:'10000001',nama:'SD Contoh Bina Bangsa 1',jenjang:'SD',yayasan:'Yayasan Contoh Bina Bangsa',npyp:'ZZ1001',kota:'Kota Semarang',dapodik:412,k:[130,140,142,0,0,0,0,0,0,0]},
+ {npsn:'10000002',nama:'SMP Contoh Bina Bangsa',jenjang:'SMP',yayasan:'Yayasan Contoh Bina Bangsa',npyp:'ZZ1001',kota:'Kota Semarang',dapodik:288,k:[0,0,0,100,95,93,0,0,0,0]},
+ {npsn:'10000003',nama:'SMA Contoh Bina Bangsa',jenjang:'SMA',yayasan:'Yayasan Contoh Bina Bangsa',npyp:'ZZ1001',kota:'Kota Semarang',dapodik:240,k:[0,0,0,0,0,0,84,80,76,0]},
+ {npsn:'10000004',nama:'TK Contoh Bina Bangsa',jenjang:'TK',yayasan:'Yayasan Contoh Bina Bangsa',npyp:'ZZ1001',kota:'Kota Semarang',dapodik:64,k:[0,0,0,0,0,0,0,0,0,64]},
+ {npsn:'10000005',nama:'SMP Islam Wage Utama',jenjang:'SMP',yayasan:'Yayasan Pendidikan Wage Utama',npyp:'ZZ1002',kota:'Kab. Kendal',dapodik:176,k:[0,0,0,60,58,58,0,0,0,0]},
+ {npsn:'10000006',nama:'SMA Islam Wage Utama',jenjang:'SMA',yayasan:'Yayasan Pendidikan Wage Utama',npyp:'ZZ1002',kota:'Kab. Kendal',dapodik:151,k:[0,0,0,0,0,0,52,50,49,0]},
+ {npsn:'10000007',nama:'MI Wage Utama',jenjang:'MI',yayasan:'Yayasan Pendidikan Wage Utama',npyp:'ZZ1002',kota:'Kab. Kendal',dapodik:198,k:[60,66,72,0,0,0,0,0,0,0]},
+ {npsn:'10000008',nama:'SD Contoh Mandiri Harapan',jenjang:'SD',yayasan:'',npyp:'',kota:'Kota Medan',dapodik:305,k:[98,102,105,0,0,0,0,0,0,0]},
+ {npsn:'10000009',nama:'SMK Contoh Karya Nusantara',jenjang:'SMK',yayasan:'Yayasan Karya Nusantara Contoh',npyp:'ZZ1003',kota:'Kota Medan',dapodik:520,k:[0,0,0,0,0,0,180,175,165,0]},
+ {npsn:'10000010',nama:'SMP Contoh Karya Nusantara',jenjang:'SMP',yayasan:'Yayasan Karya Nusantara Contoh',npyp:'ZZ1003',kota:'Kota Medan',dapodik:260,k:[0,0,0,90,86,84,0,0,0,0]}
+];
+var PORTAL=[{npyp:'ZZ9001',nama:'Yayasan Portal Contoh Pelita',kota:'Kab. Semarang',daftar:[{npsn:'20000001',nama:'SD Pelita Contoh',jenjang:'SD'},{npsn:'20000002',nama:'SMP Pelita Contoh',jenjang:'SMP'}]}];
+var byNpsn={},byNpyp={};
+SCHOOLS.forEach(function(s){byNpsn[s.npsn]=s;if(s.npyp)(byNpyp[s.npyp]=byNpyp[s.npyp]||[]).push(s)});
+
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(n){return Number(n||0).toLocaleString('id-ID')}
+function toast(m,err){var t=$('toast');t.textContent=m;t.className='toast'+(err?' err':'');t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},err?5000:2200)}
+function copy(t,msg){t=String(t);function ok(){toast(msg||('Disalin: '+t))}function old(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('Salin manual: '+t,true)}a.remove()}try{navigator.clipboard.writeText(t).then(ok,old)}catch(e){old()}}
+var SK_URL='https://sekolah.data.kemendikdasmen.go.id/sekolah?kabupaten_kota=&bentuk_pendidikan=&status_sekolah=&page=0&size=12&keyword=';
+
+/* ---- pencarian ---- */
+function words(q){return q.toLowerCase().split(/\s+/).filter(Boolean)}
+function hay(s){return (s.nama+' '+s.npsn+' '+s.yayasan+' '+s.npyp+' '+s.kota).toLowerCase()}
+function findYayasan(q){
+  var w=words(q),cnt={};
+  if(!w.length)return[];
+  SCHOOLS.forEach(function(s){if(s.npyp&&w.every(function(x){return hay(s).indexOf(x)>=0}))cnt[s.npyp]=(cnt[s.npyp]||0)+1});
+  var ks=Object.keys(cnt);
+  if(/^[A-Za-z]{2}\d{4}$/.test(q))ks=ks.filter(function(k){return k.toLowerCase()===q.toLowerCase()});
+  ks.sort(function(a,b){return cnt[b]-cnt[a]});
+  return ks.slice(0,8).map(function(k){var l=byNpyp[k];return{src:'Database',npyp:k,nama:l[0].yayasan,kota:l[0].kota,daftar:l.slice().sort(function(a,b){return a.nama.localeCompare(b.nama)})}});
+}
+function findSekolah(q){
+  var qq=q.toLowerCase().trim(),w=words(qq),dg=/^\d+$/.test(qq),out=[];
+  SCHOOLS.forEach(function(s){
+    var nm=s.nama.toLowerCase(),sc=0;
+    if(dg){if(s.npsn===qq)sc=100;else if(s.npsn.indexOf(qq)===0)sc=50;else if(s.npsn.indexOf(qq)>=0)sc=20}
+    else{if(!w.every(function(x){return hay(s).indexOf(x)>=0}))return;sc=10+(nm.indexOf(qq)===0?20:0)+(nm.indexOf(qq)>=0?15:0)+w.filter(function(x){return nm.indexOf(x)>=0}).length*3}
+    if(sc>0)out.push({s:s,sc:sc});
+  });
+  out.sort(function(a,b){return b.sc-a.sc});
+  return out.slice(0,10).map(function(o){return o.s});
+}
+
+/* ---- tab ---- */
+function mode(m){
+  $('boxY').hidden=m!=='y';$('boxS').hidden=m!=='s';
+  $('tY').className='btn'+(m==='y'?' pri':'');$('tS').className='btn'+(m==='s'?' pri':'');
+}
+$('tY').onclick=function(){mode('y')};$('tS').onclick=function(){mode('s')};
+
+/* ---- Cari Yayasan ---- */
+var Y={q:'',list:[],portal:false};
+function yRows(y){
+  var kls=['TK','SD','MI','SMP','MTs','SMA','SMK','MA'];
+  return y.daftar.map(function(s){return {npsn:s.npsn,nama:s.nama,jenjang:s.jenjang||'',siswa:s.dapodik}});
+}
+function yDraw(){
+  var h='';
+  if(!Y.list.length&&Y.q){
+    h+='<div class="note">Tidak ada di Database untuk "'+esc(Y.q)+'". Coba NPYP atau nama lengkap yayasan.</div>'+
+      '<button class="btn" id="goPortal" type="button">Cari di portal Kemendikdasmen</button>';
+  }
+  Y.list.forEach(function(y,i){
+    var n=y.daftar.length,tot=y.daftar.reduce(function(a,s){return a+(s.dapodik||0)},0);
+    h+='<div class="sec"><div class="sec-t">Yayasan · '+esc(y.src)+'</div>'+
+      '<div class="sec-b"><div class="head"><div><b>'+esc(y.nama)+'</b><br><small class="muted">NPYP '+esc(y.npyp)+(y.kota?' · '+esc(y.kota):'')+' · '+n+' sekolah naungan'+(tot?' · '+fmt(tot)+' siswa':'')+'</small></div>'+
+      '<div class="act"><button class="btn sm" data-a="npyp" data-i="'+i+'" type="button">Salin NPYP + Nama</button><button class="btn sm" data-a="tbl" data-i="'+i+'" type="button">Salin tabel</button><button class="btn sm" data-a="csv" data-i="'+i+'" type="button">Unduh CSV</button><button class="btn sm pri" data-a="rekap" data-i="'+i+'" type="button">Rekap ke Google Sheet</button></div></div></div>';
+    h+=n?y.daftar.map(function(s){
+      return '<div class="row"><div class="sn">'+esc(s.nama)+' <span class="tag">'+esc(s.jenjang||'')+'</span><small>NPSN <b>'+esc(s.npsn)+'</b>'+(s.dapodik!=null?' · '+fmt(s.dapodik)+' siswa':'')+'</small></div>'+
+        '<div class="act"><button class="btn sm" data-a="npsn" data-v="'+esc(s.npsn)+'" data-n="'+esc(s.nama)+'" type="button">Salin NPSN + Nama</button>'+(byNpsn[s.npsn]?'<button class="btn sm pri" data-a="detail" data-v="'+esc(s.npsn)+'" type="button">Detail</button>':'')+'</div></div>';
+    }).join(''):'<div class="sec-b muted">Belum ada sekolah naungan.</div>';
+    h+='</div>';
+  });
+  if(Y.fromDb&&Y.list.length)h+='<div class="note">Hasil dari Database. Yayasan yang dicari tidak ada? <button class="btn sm" id="goPortal" type="button">Cari di portal</button></div>';
+  $('outY').innerHTML=h||'<div class="muted">Ketik nama atau kode di atas, lalu tekan Cari.</div>';
+}
+function ySearch(){
+  var q=$('qY').value.trim();if(!q)return toast('Ketik nama atau kode dulu',true);
+  Y.q=q;Y.fromDb=true;Y.list=findYayasan(q);yDraw();
+}
+function yPortal(){
+  var q=Y.q,w=words(q);
+  Y.list=PORTAL.filter(function(p){return w.every(function(x){return (p.nama+' '+p.npyp).toLowerCase().indexOf(x)>=0})}).map(function(p){return{src:'Portal Kemendikdasmen (contoh)',npyp:p.npyp,nama:p.nama,kota:p.kota,daftar:p.daftar}});
+  Y.fromDb=false;
+  if(!Y.list.length)toast('Tidak ditemukan di portal contoh',true);
+  yDraw();
+}
+$('goY').onclick=ySearch;
+$('qY').onkeydown=function(e){if(e.key==='Enter')ySearch()};
+function tsv(y){return ['NPYP\tYayasan\tNPSN\tSekolah\tJenjang\tSiswa'].concat(y.daftar.map(function(s){return [y.npyp,y.nama,s.npsn,s.nama,s.jenjang||'',s.dapodik==null?'':s.dapodik].join('\t')})).join('\n')}
+function csv(y){function c(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}return '\ufeff'+[['NPYP','Yayasan','NPSN','Sekolah','Jenjang','Siswa']].concat(y.daftar.map(function(s){return [y.npyp,y.nama,s.npsn,s.nama,s.jenjang||'',s.dapodik==null?'':s.dapodik]})).map(function(r){return r.map(c).join(',')}).join('\r\n')}
+$('outY').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.id==='goPortal')return yPortal();
+  var a=b.dataset.a,y=Y.list[+b.dataset.i];
+  if(a==='npsn')copy(b.dataset.v+'\t'+b.dataset.n,'NPSN dan nama sekolah disalin, tempel di Excel masuk 2 kolom');
+  else if(a==='npyp')copy(y.npyp+'\t'+y.nama,'NPYP dan nama yayasan disalin, tempel di Excel masuk 2 kolom');
+  else if(a==='tbl')copy(tsv(y),'Tabel disalin, tinggal tempel di Excel atau Sheets');
+  else if(a==='rekap')rekap(y.npyp);
+  else if(a==='csv'){var u=URL.createObjectURL(new Blob([csv(y)],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download='Yayasan-'+y.npyp+'.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},500)}
+  else if(a==='detail'){mode('s');$('qS').value=b.dataset.v;sSearch()}
+});
+
+/* ---- Rekap ke Google Sheet ---- */
+var REKAP_URL='https://script.google.com/macros/s/AKfycbwtXZYf-dM0NKxTm5oC7Mq0mr7cHAguQ2NZ70Ve6PVPNXY2joRpLS1-R4dG7hhOgIDhWg/exec';
+var SHEET_URL='https://docs.google.com/spreadsheets/d/1Jze_ACtMt1POAc8BEkQ9PzUXt3LygTl7ZOtyzwryYzc/edit';
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
+(function(){$('cTok').value=ls('rk_tok');$('cNama').value=ls('rk_nama');var s=ls('rk_stat');if(s)$('cStat').value=s;$('cCat').value=ls('rk_cat');if(!ls('rk_tok'))$('cfgBox').open=true})();
+function cfgSave(){ls('rk_tok',$('cTok').value.trim());ls('rk_nama',$('cNama').value.trim());ls('rk_stat',$('cStat').value);ls('rk_cat',$('cCat').value.trim())}
+function call(body){
+  cfgSave();var tok=$('cTok').value.trim();
+  if(!tok){$('cfgBox').open=true;return Promise.reject(new Error('Isi token dulu di Pengaturan Rekap'))}
+  body.token=tok;
+  return fetch(REKAP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json()});
+}
+function rekap(q){
+  q=String(q||'').trim();if(!q)return toast('Isi NPYP dulu',true);
+  if(!$('cNama').value.trim()){$('cfgBox').open=true;return toast('Isi nama pengisi dulu',true)}
+  toast('Merekap, mohon tunggu (bisa sampai 1 menit)...');
+  call({action:'rekap',query:q,pengisi:$('cNama').value.trim(),status:$('cStat').value,catatan:$('cCat').value.trim()}).then(function(j){
+    if(!j.ok)return toast(j.error||'Gagal',true);
+    if(j.status==='sukses'){var y=j.yayasan[0];toast('Masuk ke Sheet: '+y.nama+' ('+y.sekolah+' sekolah)');window.open(SHEET_URL,'_blank','noopener')}
+    else if(j.status==='ambigu')toast('Nama belum tepat. Pakai NPYP, contoh: '+(j.candidates[0]?j.candidates[0].npyp:''),true);
+    else toast('Tidak ditemukan di portal',true);
+  }).catch(function(e){toast('Gagal terhubung: '+e.message,true)});
+}
+$('cSave').onclick=function(){cfgSave();toast('Pengaturan disimpan')};
+$('cTest').onclick=function(){call({action:'ping'}).then(function(j){toast(j.ok?'Terhubung ke Google Sheet':(j.error||'Gagal'),!j.ok)}).catch(function(e){toast('Gagal terhubung: '+e.message,true)})};
+$('cGo').onclick=function(){rekap($('cQ').value)};
+$('cQ').onkeydown=function(e){if(e.key==='Enter')rekap($('cQ').value)};
+
+/* ---- Cari Sekolah ---- */
+var S={q:'',res:[],sel:null,paste:'',parsed:null};
+function kelasTbl(total,k){
+  var h='<div class="muted" style="font-size:12px;margin:2px 0 2px">Siswa per kelas</div><div class="chips"><span class="tag" style="font-size:13px"><b>Total '+fmt(total)+'</b></span>';
+  KCOLS.forEach(function(c,i){if(k[i])h+='<span class="tag">Kelas '+esc(c)+': <b>'+fmt(k[i])+'</b></span>'});
+  return h+'</div>';
+}
+function parseSiswa(text){
+  var t={},total=null,re=/(Total|\b\d{1,2}\b)[\s\t:]+(\d{1,3}(?:[.,]\d{3})+|\d+)/gi,m;
+  while((m=re.exec(String(text||'')))){var key=m[1].toLowerCase(),n=parseInt(m[2].replace(/[.,]/g,''),10);
+    if(key==='total'){if(total===null)total=n}else{var lv=parseInt(key,10);if(lv>=1&&lv<=12&&t[lv]===undefined)t[lv]=n}}
+  var lv2=Object.keys(t);if(!lv2.length&&total===null)return null;
+  var g=function(a){return t[a]||0},k=[g(1)+g(2),g(3)+g(4),g(5)+g(6),g(7),g(8),g(9),g(10),g(11),g(12),0];
+  var sum=k.reduce(function(a,b){return a+b},0);if(total===null)total=sum;else if(total>sum)k[9]=total-sum;
+  return{total:total,k:k};
+}
+function sDraw(){
+  var h='';
+  if(S.q&&!S.res.length&&!S.sel){
+    h+='<div class="note">Tidak ada di Database untuk "'+esc(S.q)+'". Cari di Sekolah Kita atau lewat Google.</div>'+
+      '<div class="act" style="flex-wrap:wrap"><a class="btn pri" target="_blank" rel="noopener" href="'+SK_URL+encodeURIComponent(S.q)+'">Cari di Sekolah Kita ↗</a><button class="btn" data-a="google" type="button">Cari NPSN di Google ↗</button></div>';
+  }else if(S.res.length&&!S.sel){
+    h+='<div class="sec g"><div class="sec-t">Hasil di Database ('+S.res.length+')</div>'+S.res.map(function(s,i){
+      return '<div class="row"><div class="sn">'+(i===0?'<span class="tag rec">Rekomendasi</span> ':'')+esc(s.nama)+' <span class="tag">'+esc(s.jenjang)+'</span><small>NPSN <b>'+esc(s.npsn)+'</b>'+(s.yayasan?' · yayasan: '+esc(s.yayasan)+' ('+esc(s.npyp)+')':' · jalur mandiri')+(s.kota?' · '+esc(s.kota):'')+' · '+fmt(s.dapodik)+' siswa</small></div>'+
+        '<div class="act"><button class="btn sm" data-a="copy" data-v="'+esc(s.npsn)+'" data-n="'+esc(s.nama)+'" type="button">Salin NPSN + Nama</button><button class="btn sm pri" data-a="pick" data-v="'+esc(s.npsn)+'" type="button">Pilih</button></div></div>';
+    }).join('')+'</div><div class="note">Sekolahnya tidak ada di daftar? <a target="_blank" rel="noopener" href="'+SK_URL+encodeURIComponent(S.q)+'">Cari di Sekolah Kita ↗</a></div>';
+  }
+  if(S.sel){
+    var s=S.sel;
+    h+='<div class="sec"><div class="sec-t">Sekolah terpilih</div><div class="sec-b"><div class="head"><div><b>'+esc(s.nama)+'</b> <span class="tag">'+esc(s.jenjang)+'</span><br><small class="muted">NPSN <b>'+esc(s.npsn)+'</b>'+(s.yayasan?' · yayasan: '+esc(s.yayasan)+' ('+esc(s.npyp)+')':' · jalur mandiri')+(s.kota?' · '+esc(s.kota):'')+'</small></div><button class="btn sm" data-a="back" type="button">Ganti sekolah</button></div>'+
+      kelasTbl(s.dapodik,s.k)+
+      '<div class="act" style="flex-wrap:wrap;margin:10px 0 4px"><button class="btn" data-a="copy" data-v="'+esc(s.npsn)+'" data-n="'+esc(s.nama)+'" type="button">Salin NPSN + Nama</button><a class="btn" target="_blank" rel="noopener" href="'+SK_URL+encodeURIComponent(s.npsn)+'">Buka di Sekolah Kita ↗</a></div></div></div>';
+    if(s.npyp){
+      var l=byNpyp[s.npyp]||[s];
+      h+='<div class="sec g"><div class="sec-t">Yayasan penaung</div><div class="sec-b"><b>'+esc(s.yayasan)+'</b><br><small class="muted">NPYP <b>'+esc(s.npyp)+'</b>'+(s.kota?' · '+esc(s.kota):'')+' · '+l.length+' sekolah</small></div>'+
+        l.map(function(x){var me=x.npsn===s.npsn;return '<div class="row"><div class="sn">'+esc(x.nama)+' <span class="tag">'+esc(x.jenjang)+'</span>'+(me?' <span class="tag me">dipilih</span>':'')+'<small>NPSN '+esc(x.npsn)+' · '+fmt(x.dapodik)+' siswa</small></div>'+(me?'':'<div class="act"><button class="btn sm" data-a="pick" data-v="'+esc(x.npsn)+'" type="button">Lihat</button></div>')+'</div>'}).join('')+'</div>';
+    }else h+='<div class="sec g"><div class="sec-t">Yayasan</div><div class="sec-b muted">Sekolah ini belum terhubung ke yayasan (jalur mandiri).</div></div>';
+    h+='<div class="sec"><div class="sec-t">Baca jumlah siswa dari Sekolah Kita</div><div class="sec-b"><ol class="muted" style="margin:0 0 10px;padding-left:18px;font-size:13px;line-height:1.6"><li>Klik <b>Buka di Sekolah Kita</b>, lalu <b>Lihat</b> pada sekolah yang sama.</li><li>Di <b>Detail Sekolah</b>, klik <b>Siswa</b>, lalu salin tabel Tingkat dan Jumlah.</li><li>Tempel di kotak ini, lalu klik <b>Baca data</b>.</li></ol>'+
+      '<textarea id="paste" rows="5" placeholder="Total 164&#10;1 13&#10;2 29 …">'+esc(S.paste)+'</textarea><div class="act" style="margin-top:8px"><button class="btn pri" data-a="read" type="button">Baca data</button></div>'+
+      (S.parsed?'<div style="margin-top:10px">'+kelasTbl(S.parsed.total,S.parsed.k)+(S.parsed.total!==s.dapodik?'<div class="muted" style="font-size:12px">Di Database sebelumnya: '+fmt(s.dapodik)+' siswa.</div>':'<div class="muted" style="font-size:12px">Sama dengan data di Database.</div>')+'</div>':'')+'</div></div>';
+  }
+  $('outS').innerHTML=h||'<div class="muted">Ketik nama sekolah atau NPSN di atas, lalu tekan Cari.</div>';
+}
+function sSearch(){
+  var q=$('qS').value.trim();if(!q)return toast('Ketik nama sekolah atau NPSN dulu',true);
+  S.q=q;S.res=findSekolah(q);S.sel=null;S.paste='';S.parsed=null;
+  if(S.res.length===1||(S.res.length&&/^\d+$/.test(q)&&S.res[0].npsn===q))return pick(S.res[0].npsn);
+  sDraw();
+}
+function pick(n){S.sel=byNpsn[n]||null;S.paste='';S.parsed=null;sDraw()}
+$('goS').onclick=sSearch;
+$('qS').onkeydown=function(e){if(e.key==='Enter')sSearch()};
+function google(){var q=($('qS').value||S.q||'').trim();if(!q)return toast('Ketik nama sekolah dulu',true);window.open('https://www.google.com/search?q='+encodeURIComponent('nomor NPSN sekolah '+q),'_blank','noopener')}
+$('gg').onclick=google;
+$('outS').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;var a=b.dataset.a;
+  if(a==='copy')copy(b.dataset.v+'\t'+b.dataset.n,'NPSN dan nama sekolah disalin, tempel di Excel masuk 2 kolom');
+  else if(a==='pick')pick(b.dataset.v);
+  else if(a==='back'){S.sel=null;S.res=S.q?findSekolah(S.q):[];sDraw()}
+  else if(a==='google')google();
+  else if(a==='read'){S.paste=$('paste').value;S.parsed=parseSiswa(S.paste);if(!S.parsed)toast('Tabel belum terbaca. Tempel tabel Tingkat dan Jumlah.',true);sDraw()}
+});
+</script>
+</body>
+</html>
