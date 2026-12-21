@@ -182,7 +182,7 @@ function yDraw(){
   var h='';
   if(!Y.list.length&&Y.q){
     h+='<div class="note">Tidak ditemukan di portal untuk "'+esc(Y.q)+'". Coba NPYP atau nama yayasan yang lebih lengkap.</div>'+
-      '<button class="btn" id="goPortal" type="button">Cari di portal Kemendikdasmen</button>';
+      (Y.real?'':'<button class="btn" id="goPortal" type="button">Cari di portal Kemendikdasmen</button>');
   }
   if(Y.multi){
     h+='<div class="sum"><div><b>'+Y.list.length+' yayasan ditemukan</b>'+(Y.missing&&Y.missing.length?' <span class="tag" style="background:#fde8e6;color:#b3261e">Tidak ditemukan: '+esc(Y.missing.join(', '))+'</span>':'')+'<br><small class="muted">Hasil dari beberapa NPYP sekaligus</small></div><div class="act"><button class="btn sm" data-a="copyall" type="button">Salin semua NPYP + Nama</button><button class="btn sm pri" data-a="rekapall" type="button">Rekap semua ke Google Sheet</button></div></div>';
