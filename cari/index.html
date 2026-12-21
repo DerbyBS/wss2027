@@ -88,7 +88,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
     <button class="btn pri" id="tY" type="button">🏛 Cari Yayasan</button>
     <button class="btn" id="tS" type="button">🏫 Cari NPSN / Sekolah</button>
   </div>
-  <div class="note" id="demo">ℹ️ <b>Cari Yayasan</b> memakai data asli dari portal Kemendikdasmen (isi token di Pengaturan Rekap dulu). Tab <b>Cari NPSN / Sekolah</b> masih memakai data contoh.</div>
+  <div class="note" id="demo">ℹ️ <b>Cari Yayasan</b> memakai data asli dari portal Kemendikdasmen (isi token di Pengaturan Rekap dulu). Tab <b>Cari NPSN / Sekolah</b> memakai data Sekolah Kita. Keduanya punya tombol rekap semua hasil.</div>
 
   <details class="rk" id="cfgBox"><summary><b>📊 Rekap ke Google Sheet "Rekap Existing 2027"</b></summary>
    <div class="rk-b">
@@ -184,8 +184,8 @@ function yDraw(){
     h+='<div class="note">Tidak ditemukan di portal untuk "'+esc(Y.q)+'". Coba NPYP atau nama yayasan yang lebih lengkap.</div>'+
       (Y.real?'':'<button class="btn" id="goPortal" type="button">Cari di portal Kemendikdasmen</button>');
   }
-  if(Y.multi){
-    h+='<div class="sum"><div><b>'+Y.list.length+' yayasan ditemukan</b>'+(Y.missing&&Y.missing.length?' <span class="tag" style="background:#fde8e6;color:#b3261e">Tidak ditemukan: '+esc(Y.missing.join(', '))+'</span>':'')+'<br><small class="muted">Hasil dari beberapa NPYP sekaligus</small></div><div class="act"><button class="btn sm" data-a="copyall" type="button">Salin semua NPYP + Nama</button><button class="btn sm pri" data-a="rekapall" type="button">Rekap semua ke Google Sheet</button></div></div>';
+  if(Y.list.length>1){
+    h+='<div class="sum"><div><b>'+Y.list.length+' yayasan ditemukan</b>'+(Y.missing&&Y.missing.length?' <span class="tag" style="background:#fde8e6;color:#b3261e">Tidak ditemukan: '+esc(Y.missing.join(', '))+'</span>':'')+'<br><small class="muted">Data dari portal Kemendikdasmen</small></div><div class="act"><button class="btn sm" data-a="copyall" type="button">Salin semua NPYP + Nama</button><button class="btn sm pri" data-a="rekapall" type="button">Rekap semua hasil ke Google Sheet</button></div></div>';
   }
   Y.list.forEach(function(y,i){
     var n=y.daftar.length,tot=y.daftar.reduce(function(a,s){return a+(s.dapodik||0)},0);
@@ -314,38 +314,50 @@ function parseSiswa(text){
 }
 function sDraw(){
   var h='';
-  if(S.q&&!S.res.length&&!S.sel){
-    h+='<div class="note">Tidak ada di Database untuk "'+esc(S.q)+'". Cari di Sekolah Kita atau lewat Google.</div>'+
+  if(S.q&&!S.res.length){
+    h+='<div class="note">Tidak ditemukan di Sekolah Kita untuk "'+esc(S.q)+'". Coba NPSN atau nama sekolah yang lebih lengkap.</div>'+
       '<div class="act" style="flex-wrap:wrap"><a class="btn pri" target="_blank" rel="noopener" href="'+SK_URL+encodeURIComponent(S.q)+'">Cari di Sekolah Kita ↗</a><button class="btn" data-a="google" type="button">Cari NPSN di Google ↗</button></div>';
-  }else if(S.res.length&&!S.sel){
-    h+='<div class="sec g"><div class="sec-t">Hasil di Database ('+S.res.length+')</div>'+S.res.map(function(s,i){
-      return '<div class="row"><div class="sn">'+(i===0?'<span class="tag rec">Rekomendasi</span> ':'')+esc(s.nama)+' <span class="tag">'+esc(s.jenjang)+'</span><small>NPSN <b>'+esc(s.npsn)+'</b>'+(s.yayasan?' · yayasan: '+esc(s.yayasan)+' ('+esc(s.npyp)+')':' · jalur mandiri')+(s.kota?' · '+esc(s.kota):'')+' · '+fmt(s.dapodik)+' siswa</small></div>'+
-        '<div class="act"><button class="btn sm" data-a="copy" data-v="'+esc(s.npsn)+'" data-n="'+esc(s.nama)+'" type="button">Salin NPSN + Nama</button><button class="btn sm pri" data-a="pick" data-v="'+esc(s.npsn)+'" type="button">Pilih</button></div></div>';
+  }else if(S.res.length){
+    h+='<div class="sum"><div><b>'+S.res.length+' sekolah ditemukan</b>'+(S.missing&&S.missing.length?' <span class="tag" style="background:#fde8e6;color:#b3261e">Tidak ditemukan: '+esc(S.missing.join(', '))+'</span>':'')+'<br><small class="muted">Data dari Sekolah Kita (Kemendikdasmen)</small></div><div class="act"><button class="btn sm" data-a="copyall" type="button">Salin semua NPSN + Nama</button><button class="btn sm pri" data-a="rekapall" type="button">Rekap semua hasil ke Google Sheet</button></div></div>';
+    h+='<div class="sec g"><div class="sec-t">Hasil sekolah ('+S.res.length+')</div>'+S.res.map(function(s,i){
+      return '<div class="row"><div class="sn">'+(i===0&&S.res.length>1?'<span class="tag rec">Rekomendasi</span> ':'')+esc(s.nama)+' <span class="tag">'+esc(s.jenjang)+'</span>'+(s.status?' <span class="tag">'+esc(s.status)+'</span>':'')+'<small>NPSN <b>'+esc(s.npsn)+'</b>'+(s.yayasan?' · yayasan: '+esc(s.yayasan):' · tanpa yayasan')+(s.kota?' · '+esc(s.kota):'')+'</small></div>'+
+        '<div class="act"><button class="btn sm" data-a="copy" data-v="'+esc(s.npsn)+'" data-n="'+esc(s.nama)+'" type="button">Salin NPSN + Nama</button><button class="btn sm pri" data-a="rekap1" data-i="'+i+'" type="button">Rekap ke Sheet</button></div></div>';
     }).join('')+'</div><div class="note">Sekolahnya tidak ada di daftar? <a target="_blank" rel="noopener" href="'+SK_URL+encodeURIComponent(S.q)+'">Cari di Sekolah Kita ↗</a></div>';
-  }
-  if(S.sel){
-    var s=S.sel;
-    h+='<div class="sec"><div class="sec-t">Sekolah terpilih</div><div class="sec-b"><div class="head"><div><b>'+esc(s.nama)+'</b> <span class="tag">'+esc(s.jenjang)+'</span><br><small class="muted">NPSN <b>'+esc(s.npsn)+'</b>'+(s.yayasan?' · yayasan: '+esc(s.yayasan)+' ('+esc(s.npyp)+')':' · jalur mandiri')+(s.kota?' · '+esc(s.kota):'')+'</small></div><button class="btn sm" data-a="back" type="button">Ganti sekolah</button></div>'+
-      kelasTbl(s.dapodik,s.k)+
-      '<div class="act" style="flex-wrap:wrap;margin:10px 0 4px"><button class="btn" data-a="copy" data-v="'+esc(s.npsn)+'" data-n="'+esc(s.nama)+'" type="button">Salin NPSN + Nama</button><a class="btn" target="_blank" rel="noopener" href="'+SK_URL+encodeURIComponent(s.npsn)+'">Buka di Sekolah Kita ↗</a></div></div></div>';
-    if(s.npyp){
-      var l=byNpyp[s.npyp]||[s];
-      h+='<div class="sec g"><div class="sec-t">Yayasan penaung</div><div class="sec-b"><b>'+esc(s.yayasan)+'</b><br><small class="muted">NPYP <b>'+esc(s.npyp)+'</b>'+(s.kota?' · '+esc(s.kota):'')+' · '+l.length+' sekolah</small></div>'+
-        l.map(function(x){var me=x.npsn===s.npsn;return '<div class="row"><div class="sn">'+esc(x.nama)+' <span class="tag">'+esc(x.jenjang)+'</span>'+(me?' <span class="tag me">dipilih</span>':'')+'<small>NPSN '+esc(x.npsn)+' · '+fmt(x.dapodik)+' siswa</small></div>'+(me?'':'<div class="act"><button class="btn sm" data-a="pick" data-v="'+esc(x.npsn)+'" type="button">Lihat</button></div>')+'</div>'}).join('')+'</div>';
-    }else h+='<div class="sec g"><div class="sec-t">Yayasan</div><div class="sec-b muted">Sekolah ini belum terhubung ke yayasan (jalur mandiri).</div></div>';
-    h+='<div class="sec"><div class="sec-t">Baca jumlah siswa dari Sekolah Kita</div><div class="sec-b"><ol class="muted" style="margin:0 0 10px;padding-left:18px;font-size:13px;line-height:1.6"><li>Klik <b>Buka di Sekolah Kita</b>, lalu <b>Lihat</b> pada sekolah yang sama.</li><li>Di <b>Detail Sekolah</b>, klik <b>Siswa</b>, lalu salin tabel Tingkat dan Jumlah.</li><li>Tempel di kotak ini, lalu klik <b>Baca data</b>.</li></ol>'+
-      '<textarea id="paste" rows="5" placeholder="Total 164&#10;1 13&#10;2 29 …">'+esc(S.paste)+'</textarea><div class="act" style="margin-top:8px"><button class="btn pri" data-a="read" type="button">Baca data</button></div>'+
-      (S.parsed?'<div style="margin-top:10px">'+kelasTbl(S.parsed.total,S.parsed.k)+(S.parsed.total!==s.dapodik?'<div class="muted" style="font-size:12px">Di Database sebelumnya: '+fmt(s.dapodik)+' siswa.</div>':'<div class="muted" style="font-size:12px">Sama dengan data di Database.</div>')+'</div>':'')+'</div></div>';
   }
   $('outS').innerHTML=h||'<div class="muted">Ketik nama sekolah atau NPSN di atas, lalu tekan Cari.</div>';
 }
 function sSearch(){
   var q=$('qS').value.trim();if(!q)return toast('Ketik nama sekolah atau NPSN dulu',true);
-  S.q=q;S.res=findSekolah(q);S.sel=null;S.paste='';S.parsed=null;
-  if(S.res.length===1||(S.res.length&&/^\d+$/.test(q)&&S.res[0].npsn===q))return pick(S.res[0].npsn);
-  sDraw();
+  if(!ls('rk_tok')&&!$('cTok').value.trim()){$('cfgBox').open=true;cfgView(false);$('cTok').focus();return toast('Isi token dulu di Pengaturan Rekap, lalu klik Simpan',true)}
+  S.q=q;S.res=[];S.missing=[];
+  var tk=(q.replace(/\d{8}|[\s,;]+/g,'')===''&&q.match(/\d{8}/g))||[q];
+  var seen={},i=0;tk=tk.filter(function(x){if(seen[x])return false;seen[x]=1;return true});seen={};
+  $('goS').disabled=true;toast('Mencari di Sekolah Kita...');
+  function next(){
+    if(i>=tk.length){$('goS').disabled=false;sDraw();return}
+    var t=tk[i++];
+    call({action:'cariSekolah',query:t}).then(function(j){
+      if(!j.ok){toast(j.error||'Gagal',true);i=tk.length}
+      else{if(!j.sekolah.length)S.missing.push(t);j.sekolah.forEach(function(x){if(!seen[x.npsn]){seen[x.npsn]=1;S.res.push(x)}})}
+      next();
+    }).catch(function(e){toast('Gagal terhubung: '+e.message,true);i=tk.length;next()});
+  }
+  next();
 }
-function pick(n){S.sel=byNpsn[n]||null;S.paste='';S.parsed=null;sDraw()}
+function rekapSekolah(list){
+  if(!$('cNama').value.trim()){$('cfgBox').open=true;cfgView(false);return toast('Isi nama pengisi dulu',true)}
+  var items=list.map(function(x){return{npsn:x.npsn,nama:x.nama,yayasan:x.yayasan,yayasanId:x.yayasanId}}),chunks=[],ok=0,gagal=0,i=0;
+  for(var k=0;k<items.length;k+=10)chunks.push(items.slice(k,k+10));
+  function next(){
+    if(i>=chunks.length){toast('Selesai: '+ok+' sekolah masuk ke Sheet'+(gagal?', '+gagal+' gagal':''),gagal>0);if(ok)window.open(SHEET_URL,'_blank','noopener');return}
+    var c=chunks[i++];toast('Merekap sekolah '+(ok+gagal+1)+' sampai '+(ok+gagal+c.length)+' dari '+items.length+'...');
+    call({action:'rekapSekolah',items:c,pengisi:$('cNama').value.trim(),status:$('cStat').value,catatan:$('cCat').value.trim()}).then(function(j){
+      if(j.ok&&j.status==='sukses')ok+=j.rows||c.length;else gagal+=c.length;next();
+    }).catch(function(e){gagal+=c.length;if(/token/i.test(e.message)){toast(e.message,true);return}next()});
+  }
+  next();
+}
+function pick(n){}
 $('goS').onclick=sSearch;
 $('qS').onkeydown=function(e){if(e.key==='Enter')sSearch()};
 function google(){var q=($('qS').value||S.q||'').trim();if(!q)return toast('Ketik nama sekolah dulu',true);window.open('https://www.google.com/search?q='+encodeURIComponent('nomor NPSN sekolah '+q),'_blank','noopener')}
@@ -353,10 +365,10 @@ $('gg').onclick=google;
 $('outS').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var a=b.dataset.a;
   if(a==='copy')copy(b.dataset.v+'\t'+b.dataset.n,'NPSN dan nama sekolah disalin, tempel di Excel masuk 2 kolom');
-  else if(a==='pick')pick(b.dataset.v);
-  else if(a==='back'){S.sel=null;S.res=S.q?findSekolah(S.q):[];sDraw()}
+  else if(a==='copyall')copy(S.res.map(function(x){return x.npsn+'\t'+x.nama}).join('\n'),S.res.length+' sekolah disalin, tempel di Excel masuk 2 kolom');
+  else if(a==='rekap1')rekapSekolah([S.res[+b.dataset.i]]);
+  else if(a==='rekapall')rekapSekolah(S.res);
   else if(a==='google')google();
-  else if(a==='read'){S.paste=$('paste').value;S.parsed=parseSiswa(S.paste);if(!S.parsed)toast('Tabel belum terbaca. Tempel tabel Tingkat dan Jumlah.',true);sDraw()}
 });
 </script>
 <footer>Medan Pustaka Mas · data dari portal Kemendikdasmen dan Sekolah Kita</footer>
