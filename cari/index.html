@@ -88,7 +88,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
     <button class="btn pri" id="tY" type="button">🏛 Cari Yayasan</button>
     <button class="btn" id="tS" type="button">🏫 Cari NPSN / Sekolah</button>
   </div>
-  <div class="note" id="demo">⚠️ <b>Pratinjau:</b> pencarian memakai data contoh. Coba cari <b>contoh</b>, <b>ZZ1001</b>, <b>bina bangsa</b>, atau <b>wage</b>. Kotak <b>Rekap langsung</b> di bawah sudah memakai data asli.</div>
+  <div class="note" id="demo">ℹ️ <b>Cari Yayasan</b> memakai data asli dari portal Kemendikdasmen (isi token di Pengaturan Rekap dulu). Tab <b>Cari NPSN / Sekolah</b> masih memakai data contoh.</div>
 
   <details class="rk" id="cfgBox"><summary><b>📊 Rekap ke Google Sheet "Rekap Existing 2027"</b></summary>
    <div class="rk-b">
@@ -102,7 +102,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
 
   <div id="boxY">
     <div class="muted" style="font-size:13px">Ketik nama yayasan, nama sekolah, NPYP, atau NPSN. <b>Bisa banyak NPYP sekaligus</b>: tempel beberapa NPYP dipisah spasi, koma, atau baris baru (contoh <b>ZZ1001 ZZ1002 ZZ1003</b>). Hasil memuat daftar sekolah naungan lengkap dengan NPSN dan jenjangnya.</div>
-    <div class="bar"><input type="search" id="qY" placeholder="Nama yayasan atau sekolah, NPYP, atau NPSN. Beberapa NPYP: pisahkan dengan spasi atau koma"><button class="btn pri" id="goY" type="button">Cari</button></div>
+    <div class="bar"><input type="search" id="qY" placeholder="Nama yayasan atau NPYP. Beberapa NPYP: pisahkan dengan spasi atau koma"><button class="btn pri" id="goY" type="button">Cari</button></div>
     <div id="outY"><div class="muted">Ketik nama atau kode di atas, lalu tekan Cari.</div></div>
   </div>
 
@@ -181,7 +181,7 @@ function yRows(y){
 function yDraw(){
   var h='';
   if(!Y.list.length&&Y.q){
-    h+='<div class="note">Tidak ada di Database untuk "'+esc(Y.q)+'". Coba NPYP atau nama lengkap yayasan.</div>'+
+    h+='<div class="note">Tidak ditemukan di portal untuk "'+esc(Y.q)+'". Coba NPYP atau nama yayasan yang lebih lengkap.</div>'+
       '<button class="btn" id="goPortal" type="button">Cari di portal Kemendikdasmen</button>';
   }
   if(Y.multi){
@@ -206,11 +206,21 @@ function npypList(q){q=String(q||'').trim();
   return q?[q]:[]}
 function ySearch(){
   var q=$('qY').value.trim();if(!q)return toast('Ketik nama atau kode dulu',true);
-  Y.q=q;Y.fromDb=true;Y.missing=[];
-  var tk=npypList(q);
-  if(tk.length>1){var seen={};Y.list=[];tk.forEach(function(t){var f=findYayasan(t);if(!f.length)Y.missing.push(t);f.forEach(function(y){if(!seen[y.npyp]){seen[y.npyp]=1;Y.list.push(y)}})});Y.multi=true}
-  else{Y.multi=false;Y.list=findYayasan(q)}
-  yDraw();
+  if(!ls('rk_tok')&&!$('cTok').value.trim()){$('cfgBox').open=true;$('cTok').focus();return toast('Isi token dulu di Pengaturan Rekap, lalu klik Simpan',true)}
+  Y.q=q;Y.real=true;Y.fromDb=false;Y.missing=[];Y.list=[];
+  var tk=npypList(q);Y.multi=tk.length>1;
+  $('goY').disabled=true;toast('Mencari di portal Kemendikdasmen...');
+  var seen={},i=0;
+  function next(){
+    if(i>=tk.length){$('goY').disabled=false;yDraw();return}
+    var t=tk[i++];
+    call({action:'cari',query:t}).then(function(j){
+      if(!j.ok){toast(j.error||'Gagal',true);i=tk.length}
+      else{if(!j.yayasan.length)Y.missing.push(t);j.yayasan.forEach(function(y){if(!seen[y.npyp]){seen[y.npyp]=1;Y.list.push({src:'Portal Kemendikdasmen',npyp:y.npyp,nama:y.nama,kota:y.kota,daftar:y.daftar})}});if(j.total>j.yayasan.length)toast('Ditemukan '+j.total+' yayasan, ditampilkan 8 teratas. Persempit kata kunci atau pakai NPYP.',true)}
+      next();
+    }).catch(function(e){toast('Gagal terhubung: '+e.message,true);i=tk.length;next()});
+  }
+  next();
 }
 function yPortal(){
   var q=Y.q,w=words(q);
