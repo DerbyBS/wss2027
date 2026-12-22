@@ -78,6 +78,8 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
 @media(max-width:600px){.row{flex-wrap:wrap}.act{width:100%}.pills{margin-left:0}.tabs .btn{font-size:13px;padding:11px 8px}}
 body.nonotes .note,body.nonotes .hint{display:none!important}
+.head{flex-wrap:wrap}.head>.act{margin-left:auto;justify-content:flex-end;flex:1 1 auto}
+.btn-g{background:#16a34a!important;border-color:#15803d!important;color:#fff!important;font-size:14px!important;font-weight:700;padding:9px 18px!important;box-shadow:0 2px 6px rgba(22,163,74,.3)}
 </style>
 </head>
 <body>
@@ -191,7 +193,7 @@ function yDraw(){
     var n=y.daftar.length,tot=y.daftar.reduce(function(a,s){return a+(s.dapodik||0)},0);
     h+='<div class="sec"><div class="sec-t">Yayasan · '+esc(y.src)+'</div>'+
       '<div class="sec-b"><div class="head"><div><b>'+esc(y.nama)+'</b><br><small class="muted">NPYP '+esc(y.npyp)+(y.kota?' · '+esc(y.kota):'')+' · '+n+' sekolah naungan'+(tot?' · '+fmt(tot)+' siswa':'')+'</small></div>'+
-      '<div class="act"><button class="btn sm" data-a="npyp" data-i="'+i+'" type="button">Salin NPYP + Nama</button><button class="btn sm" data-a="tbl" data-i="'+i+'" type="button">Salin tabel</button><button class="btn sm" data-a="csv" data-i="'+i+'" type="button">Unduh CSV</button><button class="btn sm pri" data-a="rekap" data-i="'+i+'" type="button">Rekap ke Google Sheet</button></div></div></div>';
+      '<div class="act"><button class="btn sm btn-g" data-a="npyp" data-i="'+i+'" type="button">Salin NPYP + Nama</button><button class="btn sm" data-a="tbl" data-i="'+i+'" type="button">Salin tabel</button><button class="btn sm" data-a="csv" data-i="'+i+'" type="button">Unduh CSV</button><button class="btn sm pri" data-a="rekap" data-i="'+i+'" type="button">Rekap ke Google Sheet</button></div></div></div>';
     h+=n?y.daftar.map(function(s){
       return '<div class="row"><div class="sn">'+esc(s.nama)+' <span class="tag">'+esc(s.jenjang||'')+'</span><small>NPSN <b>'+esc(s.npsn)+'</b>'+(s.dapodik!=null?' · '+fmt(s.dapodik)+' siswa':'')+'</small>'+(wil(s)?'<small class="muted" style="display:block">📍 '+esc(wil(s))+'</small>':'')+'</div>'+
         '<div class="act"><button class="btn sm" data-a="npsn" data-v="'+esc(s.npsn)+'" data-n="'+esc(s.nama)+'" type="button">Salin NPSN + Nama</button>'+(byNpsn[s.npsn]?'<button class="btn sm pri" data-a="detail" data-v="'+esc(s.npsn)+'" type="button">Detail</button>':'')+'</div></div>';
