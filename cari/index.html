@@ -108,6 +108,8 @@ body.nonotes .note,body.nonotes .hint{display:none!important}
 
   <hr class="divider">
 
+  <div id="cekBar" style="display:flex;justify-content:flex-end;margin:0 0 10px"><button class="btn sm" id="cekBtn" type="button">🔎 Cek kesesuaian Sheet</button></div>
+  <div id="cek"></div>
   <div id="lap"></div>
   <div id="boxY">
     <div class="muted hint" style="font-size:13px">Ketik nama yayasan, nama sekolah, NPYP, atau NPSN. <b>Bisa banyak NPYP sekaligus</b>: tempel beberapa NPYP dipisah spasi, koma, atau baris baru (contoh <b>ZZ1001 ZZ1002 ZZ1003</b>). Hasil memuat daftar sekolah naungan lengkap dengan NPSN dan jenjangnya.</div>
@@ -410,7 +412,7 @@ function nice(t){t=String(t||'');if(/API gagal/i.test(t))return 'Portal Kemendik
 function lapShow(judul,rows){
   var jenis=/sekolah/i.test(judul)?'S':'Y',G=gLoad(),now=new Date().toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
   rows.forEach(function(r){var key=jenis+':'+r.k;if(r.ok)delete G[key];else G[key]={k:r.k,j:jenis,t:nice(r.t),w:now}});
-  gSave(G);lapRender(judul,rows);
+  gSave(G);lapRender(judul,rows);if(rows.some(function(r){return r.ok}))setTimeout(function(){cekRun(true)},1200);
 }
 function lapRender(judul,rows){
   var G=gLoad(),list=Object.keys(G).map(function(k){return G[k]}),b=rows?rows.filter(function(r){return r.ok}).length:0,gr=rows?rows.length-b:0;
@@ -430,6 +432,52 @@ function lapRender(judul,rows){
   if($('lapRetry'))$('lapRetry').onclick=function(){rekapMany(list.filter(function(x){return x.j==='Y'}).map(function(x){return x.k}))};
 }
 lapRender();
+
+/* ---- Cek kesesuaian Sheet: jumlah naungan vs sekolah tercatat, data ganda ---- */
+var CEK=null;
+function cekRun(auto){
+  if(!ls('rk_tok')&&!$('cTok').value.trim()){if(!auto){$('cfgBox').open=true;cfgView(false);toast('Isi token dulu di Pengaturan Rekap',true)}return}
+  $('cekBtn').disabled=true;if(!auto)toast('Memeriksa kesesuaian data di Sheet...');
+  call({action:'cek'}).then(function(j){
+    $('cekBtn').disabled=false;
+    if(!j.ok){if(!auto)toast(j.error||'Gagal memeriksa',true);return}
+    CEK=j;var bad=j.mismatch.length+j.dupYayasan.length+j.dupSekolah.length;
+    if(!bad){$('cek').innerHTML=auto?'':cekOk(j);if(auto)toast('Data Sheet sesuai: '+j.yayasan+' yayasan, '+j.sekolah+' sekolah');return}
+    cekDraw(j);$('cek').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }).catch(function(e){$('cekBtn').disabled=false;if(!auto)toast('Gagal memeriksa: '+e.message,true)});
+}
+function cekOk(j){return '<div class="sec g"><div class="sec-t">Cek kesesuaian Sheet</div><div class="sec-b">✓ <b>Sesuai.</b> '+j.yayasan+' yayasan dan '+j.sekolah+' sekolah. Jumlah sekolah naungan sama dengan jumlah sekolah tercatat, dan tidak ada data ganda. <button class="btn sm" id="cekX" type="button" style="float:right">Tutup</button></div></div>'}
+function cekDraw(j){
+  var th='style="text-align:left;padding:4px 8px 4px 0"',td='style="padding:5px 8px 5px 0"';
+  var h='<div class="sec" style="border-color:#f0b4ae"><div class="sec-t" style="background:#fde8e6;color:#b3261e">Cek kesesuaian Sheet · ada yang perlu diperiksa</div><div class="sec-b">'+
+   '<div class="muted" style="margin-bottom:10px">Diperiksa: '+j.yayasan+' yayasan, '+j.sekolah+' sekolah.</div>';
+  if(j.mismatch.length)h+='<b>Jumlah sekolah tidak sesuai ('+j.mismatch.length+' yayasan)</b><table style="width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 14px"><thead><tr><th '+th+'>NPYP</th><th '+th+'>Yayasan</th><th '+th+'>Sekolah naungan</th><th '+th+'>Tercatat di Sheet</th></tr></thead><tbody>'+j.mismatch.map(function(m){return '<tr><td '+td+'><b>'+esc(m.npyp)+'</b></td><td '+td+'>'+esc(m.nama)+'</td><td '+td+'>'+(m.naungan==null?'-':m.naungan)+'</td><td style="padding:5px 8px 5px 0;color:#b3261e;font-weight:700">'+m.tercatat+'</td></tr>'}).join('')+'</tbody></table>';
+  if(j.dupYayasan.length)h+='<b>NPYP ganda di Rekap Yayasan ('+j.dupYayasan.length+')</b><div class="muted" style="margin:4px 0 14px">'+j.dupYayasan.map(function(d){return esc(d.kode)+' ('+d.baris+' baris)'}).join(', ')+'</div>';
+  if(j.dupSekolah.length)h+='<b>NPSN ganda di Rekap Sekolah ('+j.dupSekolah.length+')</b><div class="muted" style="margin:4px 0 14px">'+j.dupSekolah.map(function(d){return esc(d.kode)+' ('+d.baris+' baris)'}).join(', ')+'</div>';
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="muted" style="flex:1 1 220px;font-size:12.5px">Lanjutkan perbaikan akan: '+(j.dupYayasan.length||j.dupSekolah.length?'menghapus baris ganda (yang terbaru dipertahankan)':'')+(j.dupYayasan.length||j.dupSekolah.length?(j.mismatch.length?' lalu ':''):'')+(j.mismatch.length?'merekap ulang yayasan yang jumlahnya tidak sesuai':'')+'.</span>'+
+   '<button class="btn sm" id="cekCopy" type="button">Salin daftar</button><button class="btn" id="cekNo" type="button">Tidak, abaikan</button><button class="btn btn-g" id="cekGo" type="button">Lanjutkan perbaikan</button></div></div></div>';
+  $('cek').innerHTML=h;
+  $('cekNo').onclick=function(){$('cek').innerHTML='';toast('Dibiarkan apa adanya. Data di Sheet tidak diubah')};
+  $('cekCopy').onclick=function(){var t=[];j.mismatch.forEach(function(m){t.push('Tidak sesuai\t'+m.npyp+'\t'+m.nama+'\tnaungan '+m.naungan+'\ttercatat '+m.tercatat)});j.dupYayasan.forEach(function(d){t.push('NPYP ganda\t'+d.kode+'\t'+d.baris+' baris')});j.dupSekolah.forEach(function(d){t.push('NPSN ganda\t'+d.kode+'\t'+d.baris+' baris')});copy(t.join('\n'),'Daftar ketidaksesuaian disalin')};
+  $('cekGo').onclick=function(){cekFix(j)};
+}
+function cekFix(j){
+  var ganda=j.dupYayasan.length+j.dupSekolah.length;
+  function rekapUlang(){
+    if(j.mismatch.length){$('cek').innerHTML='';rekapMany(j.mismatch.map(function(m){return m.npyp}))}
+    else cekRun(false);
+  }
+  if(ganda){
+    if(!confirm('Hapus baris ganda di Sheet?\n\nBaris yang lebih lama dihapus, baris terbaru dipertahankan. Tindakan ini tidak bisa dibatalkan dari aplikasi.'))return;
+    toast('Menghapus baris ganda...');
+    call({action:'hapusGanda'}).then(function(r){
+      if(!r.ok)return toast(r.error||'Gagal menghapus baris ganda',true);
+      toast('Dihapus: '+r.yayasanDihapus+' baris yayasan, '+r.sekolahDihapus+' baris sekolah');rekapUlang();
+    }).catch(function(e){toast('Gagal: '+e.message,true)});
+  }else rekapUlang();
+}
+$('cekBtn').onclick=function(){cekRun(false)};
+document.addEventListener('click',function(e){if(e.target&&e.target.id==='cekX')$('cek').innerHTML=''});
 $('goS').onclick=sSearch;
 $('qS').onkeydown=function(e){if(e.key==='Enter')sSearch()};
 function google(){var q=($('qS').value||S.q||'').trim();if(!q)return toast('Ketik nama sekolah dulu',true);window.open('https://www.google.com/search?q='+encodeURIComponent('nomor NPSN sekolah '+q),'_blank','noopener')}
