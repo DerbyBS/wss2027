@@ -108,6 +108,7 @@ body.nonotes .note,body.nonotes .hint{display:none!important}
 
   <hr class="divider">
 
+  <div id="lap"></div>
   <div id="boxY">
     <div class="muted hint" style="font-size:13px">Ketik nama yayasan, nama sekolah, NPYP, atau NPSN. <b>Bisa banyak NPYP sekaligus</b>: tempel beberapa NPYP dipisah spasi, koma, atau baris baru (contoh <b>ZZ1001 ZZ1002 ZZ1003</b>). Hasil memuat daftar sekolah naungan lengkap dengan NPSN dan jenjangnya.</div>
     <div class="bar"><input type="search" id="qY" placeholder="Nama yayasan atau NPYP. Beberapa NPYP: pisahkan dengan spasi atau koma"><button class="btn pri" id="goY" type="button">Cari</button></div>
@@ -274,22 +275,24 @@ function rekap(q){
   if(!$('cNama').value.trim()){$('cfgBox').open=true;return toast('Isi nama pengisi dulu',true)}
   toast('Merekap, mohon tunggu (bisa sampai 1 menit)...');
   call({action:'rekap',query:q,pengisi:$('cNama').value.trim(),status:$('cStat').value,catatan:$('cCat').value.trim()}).then(function(j){
-    if(!j.ok)return toast(j.error||'Gagal',true);
-    if(j.status==='sukses'){var y=j.yayasan[0];toast('Masuk ke Sheet: '+y.nama+' ('+y.sekolah+' sekolah)');window.open(SHEET_URL,'_blank','noopener')}
-    else if(j.status==='ambigu')toast('Nama belum tepat. Pakai NPYP, contoh: '+(j.candidates[0]?j.candidates[0].npyp:''),true);
-    else toast('Tidak ditemukan di portal',true);
-  }).catch(function(e){toast('Gagal terhubung: '+e.message,true)});
+    if(!j.ok){lapShow('Laporan rekap yayasan',[{k:q,ok:false,t:j.error||'Gagal'}]);return toast(j.error||'Gagal',true)}
+    if(j.status==='sukses'){var y=j.yayasan[0];lapShow('Laporan rekap yayasan',[{k:q,ok:true,t:y.nama+' · '+y.sekolah+' sekolah masuk ke Sheet'}]);toast('Masuk ke Sheet: '+y.nama+' ('+y.sekolah+' sekolah)');window.open(SHEET_URL,'_blank','noopener')}
+    else if(j.status==='ambigu'){var c=j.candidates[0]?j.candidates[0].npyp:'';lapShow('Laporan rekap yayasan',[{k:q,ok:false,t:'Nama belum tepat, ada beberapa yayasan cocok. Pakai NPYP'+(c?', contoh: '+c:'')}]);toast('Nama belum tepat. Pakai NPYP, contoh: '+c,true)}
+    else{lapShow('Laporan rekap yayasan',[{k:q,ok:false,t:'Tidak ditemukan di portal'}]);toast('Tidak ditemukan di portal',true)}
+  }).catch(function(e){lapShow('Laporan rekap yayasan',[{k:q,ok:false,t:'Gagal terhubung: '+e.message}]);toast('Gagal terhubung: '+e.message,true)});
 }
 function rekapMany(list){
   if(!$('cNama').value.trim()){$('cfgBox').open=true;return toast('Isi nama pengisi dulu',true)}
   if(list.length===1)return window._rk(list[0]);
-  var ok=0,gagal=[],i=0,sek=0;
+  var ok=0,rows=[],i=0,sek=0;
   function next(){
-    if(i>=list.length){toast('Selesai: '+ok+' yayasan ('+sek+' sekolah) masuk ke Sheet'+(gagal.length?'. Gagal: '+gagal.join(', '):''),gagal.length>0);if(ok)window.open(SHEET_URL,'_blank','noopener');return}
+    if(i>=list.length){var g=rows.filter(function(r){return !r.ok}).length;lapShow('Laporan rekap '+list.length+' yayasan',rows);toast('Selesai: '+ok+' berhasil ('+sek+' sekolah)'+(g?', '+g+' gagal. Lihat laporan'  :''),g>0);if(ok)window.open(SHEET_URL,'_blank','noopener');return}
     var q=list[i++];toast('Merekap '+i+' dari '+list.length+': '+q+' ...');
     call({action:'rekap',query:q,pengisi:$('cNama').value.trim(),status:$('cStat').value,catatan:$('cCat').value.trim()}).then(function(j){
-      if(j.ok&&j.status==='sukses'){ok++;sek+=j.rows||0}else gagal.push(q+(j.error?' ('+j.error+')':''));next();
-    }).catch(function(e){gagal.push(q);if(/token/i.test(e.message)){toast(e.message,true);return}next()});
+      if(j.ok&&j.status==='sukses'){ok++;sek+=j.rows||0;var y=j.yayasan&&j.yayasan[0];rows.push({k:q,ok:true,t:(y?y.nama+' · ':'')+(j.rows||0)+' baris masuk ke Sheet'})}
+      else rows.push({k:q,ok:false,t:j.ok?(j.status==='ambigu'?'Nama belum tepat, pakai NPYP':'Tidak ditemukan di portal'):(j.error||'Gagal')});
+      next();
+    }).catch(function(e){rows.push({k:q,ok:false,t:'Gagal terhubung: '+e.message});if(/token/i.test(e.message)){i=list.length}next()});
   }
   next();
 }
@@ -353,14 +356,15 @@ function sSearch(){
 }
 function rekapSekolah(list){
   if(!$('cNama').value.trim()){$('cfgBox').open=true;cfgView(false);return toast('Isi nama pengisi dulu',true)}
-  var items=list.map(function(x){return{npsn:x.npsn,nama:x.nama,yayasan:x.yayasan,yayasanId:x.yayasanId}}),chunks=[],ok=0,gagal=0,i=0;
+  var items=list.map(function(x){return{npsn:x.npsn,nama:x.nama,yayasan:x.yayasan,yayasanId:x.yayasanId}}),chunks=[],rows=[],ok=0,i=0;
   for(var k=0;k<items.length;k+=10)chunks.push(items.slice(k,k+10));
   function next(){
-    if(i>=chunks.length){toast('Selesai: '+ok+' sekolah masuk ke Sheet'+(gagal?', '+gagal+' gagal':''),gagal>0);if(ok)window.open(SHEET_URL,'_blank','noopener');return}
-    var c=chunks[i++];toast('Merekap sekolah '+(ok+gagal+1)+' sampai '+(ok+gagal+c.length)+' dari '+items.length+'...');
+    if(i>=chunks.length){var g=rows.filter(function(r){return !r.ok}).length;lapShow('Laporan rekap '+items.length+' sekolah',rows);toast('Selesai: '+ok+' sekolah masuk ke Sheet'+(g?', '+g+' gagal. Lihat laporan':''),g>0);if(ok)window.open(SHEET_URL,'_blank','noopener');return}
+    var c=chunks[i++];toast('Merekap sekolah '+(rows.length+1)+' sampai '+(rows.length+c.length)+' dari '+items.length+'...');
     call({action:'rekapSekolah',items:c,pengisi:$('cNama').value.trim(),status:$('cStat').value,catatan:$('cCat').value.trim()}).then(function(j){
-      if(j.ok&&j.status==='sukses')ok+=j.rows||c.length;else gagal+=c.length;next();
-    }).catch(function(e){gagal+=c.length;if(/token/i.test(e.message)){toast(e.message,true);return}next()});
+      var good=j.ok&&j.status==='sukses';if(good)ok+=j.rows||c.length;
+      c.forEach(function(x){rows.push({k:x.npsn,ok:good,t:x.nama+(good?' · masuk ke Sheet':' · '+(j.error||'Gagal'))})});next();
+    }).catch(function(e){c.forEach(function(x){rows.push({k:x.npsn,ok:false,t:x.nama+' · Gagal terhubung: '+e.message})});if(/token/i.test(e.message)){i=chunks.length}next()});
   }
   next();
 }
@@ -387,6 +391,19 @@ $('mdlNama').onkeydown=function(e){if(e.key==='Enter')mdlGo();if(e.key==='Escape
   rekapMany=function(l){askNama(function(){b(l)})};
   rekapSekolah=function(l){askNama(function(){c(l)})};
 })();
+
+/* ---- Laporan status rekap ---- */
+function lapShow(judul,rows){
+  var g=rows.filter(function(r){return !r.ok}),b=rows.length-g.length;
+  var h='<div class="sec" style="border-color:'+(g.length?'#f0b4ae':'#bfe8db')+'"><div class="sec-t" style="'+(g.length?'background:#fde8e6;color:#b3261e':'background:#d9f3ea;color:#0b7a5d')+'">'+esc(judul)+'</div><div class="sec-b">'+
+   '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><span class="tag" style="background:#d9f3ea;color:#0b7a5d">✓ Berhasil: '+b+'</span><span class="tag" style="background:#fde8e6;color:#b3261e">✗ Gagal: '+g.length+'</span><span style="margin-left:auto;display:flex;gap:6px">'+
+   (g.length?'<button class="btn sm" id="lapCopy" type="button">Salin yang gagal</button>':'')+'<button class="btn sm" id="lapX" type="button">Tutup</button></span></div>'+
+   (rows.length?'<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left">Kode</th><th style="text-align:left">Status</th><th style="text-align:left">Keterangan</th></tr></thead><tbody>'+rows.slice().sort(function(a,b){return (a.ok?1:0)-(b.ok?1:0)*1||0}).sort(function(a,b){return (a.ok?1:0)-(b.ok?1:0)}).map(function(r){return '<tr><td style="padding:6px 8px 6px 0;font-weight:700">'+esc(r.k)+'</td><td style="padding:6px 8px 6px 0;color:'+(r.ok?'#0b7a5d':'#b3261e')+';font-weight:700;white-space:nowrap">'+(r.ok?'✓ Berhasil':'✗ Gagal')+'</td><td style="padding:6px 0" class="muted">'+esc(r.t)+'</td></tr>'}).join('')+'</tbody></table>':'')+
+   '</div></div>';
+  $('lap').innerHTML=h;$('lap').scrollIntoView({behavior:'smooth',block:'nearest'});
+  $('lapX').onclick=function(){$('lap').innerHTML=''};
+  if($('lapCopy'))$('lapCopy').onclick=function(){copy(g.map(function(r){return r.k+'\t'+r.t}).join('\n'),g.length+' yang gagal disalin')};
+}
 $('goS').onclick=sSearch;
 $('qS').onkeydown=function(e){if(e.key==='Enter')sSearch()};
 function google(){var q=($('qS').value||S.q||'').trim();if(!q)return toast('Ketik nama sekolah dulu',true);window.open('https://www.google.com/search?q='+encodeURIComponent('nomor NPSN sekolah '+q),'_blank','noopener')}
