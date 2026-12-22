@@ -80,6 +80,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
 body.nonotes .note,body.nonotes .hint{display:none!important}
 .head{flex-wrap:wrap}.head>.act{margin-left:auto;justify-content:flex-end;flex:1 1 auto}
 .btn-g{background:#16a34a!important;border-color:#15803d!important;color:#fff!important;font-size:14px!important;font-weight:700;padding:9px 18px!important;box-shadow:0 2px 6px rgba(22,163,74,.3)}
+.mdl{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.mdl.on{display:flex}
+.mdl-c{background:#fff;border-radius:16px;padding:22px 22px 18px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.mdl-c h3{margin:0 0 6px;font-size:17px;color:#1d2a6b}
+.mdl-c p{margin:0 0 12px;font-size:13px;color:#5b6475}
+.mdl-c input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #c9cfe8;border-radius:10px;font-size:15px;font-family:inherit}
+.mdl-a{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 </style>
 </head>
 <body>
@@ -114,6 +121,7 @@ body.nonotes .note,body.nonotes .hint{display:none!important}
   </div>
 </div>
 </div>
+<div class="mdl" id="mdl"><div class="mdl-c"><h3>Nama marketing</h3><p>Nama ini akan tercatat di kolom Nama Pengisi pada Google Sheet.</p><input id="mdlNama" placeholder="Ketik nama Anda" autocomplete="off"><div class="mdl-a"><button class="btn" id="mdlNo" type="button">Batal</button><button class="btn btn-g" id="mdlOk" type="button">Lanjut rekap</button></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -274,7 +282,7 @@ function rekap(q){
 }
 function rekapMany(list){
   if(!$('cNama').value.trim()){$('cfgBox').open=true;return toast('Isi nama pengisi dulu',true)}
-  if(list.length===1)return rekap(list[0]);
+  if(list.length===1)return window._rk(list[0]);
   var ok=0,gagal=[],i=0,sek=0;
   function next(){
     if(i>=list.length){toast('Selesai: '+ok+' yayasan ('+sek+' sekolah) masuk ke Sheet'+(gagal.length?'. Gagal: '+gagal.join(', '):''),gagal.length>0);if(ok)window.open(SHEET_URL,'_blank','noopener');return}
@@ -360,6 +368,25 @@ function pick(n){}
 function noteSet(h){document.body.classList.toggle('nonotes',h);$('noteTog').textContent=h?'👁 Tampilkan catatan':'🙈 Sembunyikan catatan';try{localStorage.setItem('rk_nonote',h?'1':'0')}catch(e){}}
 $('noteTog').onclick=function(){noteSet(!document.body.classList.contains('nonotes'))};
 try{noteSet(localStorage.getItem('rk_nonote')==='1')}catch(e){}
+
+/* ---- Popup nama marketing sebelum rekap ---- */
+var _mdlCb=null;
+function askNama(cb){
+  if(!ls('rk_tok')&&!$('cTok').value.trim()){$('cfgBox').open=true;cfgView(false);$('cTok').focus();return toast('Isi token dulu di Pengaturan Rekap, lalu klik Simpan',true)}
+  _mdlCb=cb;$('mdlNama').value=$('cNama').value.trim()||ls('rk_nama')||'';$('mdl').classList.add('on');setTimeout(function(){$('mdlNama').focus();$('mdlNama').select()},30);
+}
+function mdlGo(){
+  var n=$('mdlNama').value.trim();if(!n){$('mdlNama').focus();return toast('Nama marketing wajib diisi',true)}
+  $('cNama').value=n;cfgSave();$('mdl').classList.remove('on');var f=_mdlCb;_mdlCb=null;if(f)f();
+}
+$('mdlOk').onclick=mdlGo;
+$('mdlNo').onclick=function(){$('mdl').classList.remove('on');_mdlCb=null};
+$('mdlNama').onkeydown=function(e){if(e.key==='Enter')mdlGo();if(e.key==='Escape')$('mdlNo').click()};
+(function(){var a=rekap,b=rekapMany,c=rekapSekolah;window._rk=a;
+  rekap=function(q){askNama(function(){a(q)})};
+  rekapMany=function(l){askNama(function(){b(l)})};
+  rekapSekolah=function(l){askNama(function(){c(l)})};
+})();
 $('goS').onclick=sSearch;
 $('qS').onkeydown=function(e){if(e.key==='Enter')sSearch()};
 function google(){var q=($('qS').value||S.q||'').trim();if(!q)return toast('Ketik nama sekolah dulu',true);window.open('https://www.google.com/search?q='+encodeURIComponent('nomor NPSN sekolah '+q),'_blank','noopener')}
