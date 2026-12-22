@@ -17,7 +17,7 @@ html,body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI"
 h1{margin:0;font-size:23px;letter-spacing:-.4px}
 .hero small{display:block;color:#dfe4ff;font-size:13px;font-weight:400;margin-top:3px}
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
-.pills span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pills span,.pills button{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 8px 28px rgba(30,40,100,.10);margin-top:-34px;position:relative;z-index:2}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .tabs .btn{padding:13px 14px;font-size:15px;font-weight:700;border-radius:12px;border:2px solid var(--line);background:#f8f9fd;text-align:center}
@@ -77,10 +77,11 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted
   .sum{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #cdd2f6;border-left:5px solid var(--accent);border-radius:12px;padding:12px 16px;margin-bottom:16px;box-shadow:0 2px 8px rgba(40,50,120,.06)}
 footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
 @media(max-width:600px){.row{flex-wrap:wrap}.act{width:100%}.pills{margin-left:0}.tabs .btn{font-size:13px;padding:11px 8px}}
+body.nonotes .note,body.nonotes .hint{display:none!important}
 </style>
 </head>
 <body>
-<div class="hero"><div class="hero-in"><div class="logo">🔎</div><div><h1>Cari Yayasan dan Sekolah</h1><small>Medan Pustaka Mas · cari NPYP, NPSN, sekolah naungan, dan jumlah siswa</small></div><div class="pills"><span>🔍 Cari</span><span>📋 Salin ke Excel</span><span>📊 Rekap ke Sheet</span></div></div></div>
+<div class="hero"><div class="hero-in"><div class="logo">🔎</div><div><h1>Cari Yayasan dan Sekolah</h1><small>Medan Pustaka Mas · cari NPYP, NPSN, sekolah naungan, dan jumlah siswa</small></div><div class="pills"><button type="button" id="noteTog" style="cursor:pointer;color:#fff;font-family:inherit">🙈 Sembunyikan catatan</button></div></div></div>
 <div class="wrap">
 
 <div class="panel">
@@ -88,7 +89,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
     <button class="btn pri" id="tY" type="button">🏛 Cari Yayasan</button>
     <button class="btn" id="tS" type="button">🏫 Cari NPSN / Sekolah</button>
   </div>
-  <div class="note" id="demo" style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1">ℹ️ <b>Cari Yayasan</b> memakai data asli dari portal Kemendikdasmen (isi token di Pengaturan Rekap dulu). Tab <b>Cari NPSN / Sekolah</b> memakai data Sekolah Kita. Keduanya punya tombol rekap semua hasil.</div><button class="btn sm" id="demoHide" type="button" title="Sembunyikan" style="flex:none">Sembunyikan ✕</button></div>
+  <div class="note" id="demo"><div>ℹ️ <b>Cari Yayasan</b> memakai data asli dari portal Kemendikdasmen (isi token di Pengaturan Rekap dulu). Tab <b>Cari NPSN / Sekolah</b> memakai data Sekolah Kita. Keduanya punya tombol rekap semua hasil.</div></div>
 
   <details class="rk" id="cfgBox"><summary><b>⚙️ Pengaturan Rekap ke Google Sheet "Rekap Existing 2027"</b></summary>
    <div class="rk-b">
@@ -99,13 +100,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
   <hr class="divider">
 
   <div id="boxY">
-    <div class="muted" style="font-size:13px">Ketik nama yayasan, nama sekolah, NPYP, atau NPSN. <b>Bisa banyak NPYP sekaligus</b>: tempel beberapa NPYP dipisah spasi, koma, atau baris baru (contoh <b>ZZ1001 ZZ1002 ZZ1003</b>). Hasil memuat daftar sekolah naungan lengkap dengan NPSN dan jenjangnya.</div>
+    <div class="muted hint" style="font-size:13px">Ketik nama yayasan, nama sekolah, NPYP, atau NPSN. <b>Bisa banyak NPYP sekaligus</b>: tempel beberapa NPYP dipisah spasi, koma, atau baris baru (contoh <b>ZZ1001 ZZ1002 ZZ1003</b>). Hasil memuat daftar sekolah naungan lengkap dengan NPSN dan jenjangnya.</div>
     <div class="bar"><input type="search" id="qY" placeholder="Nama yayasan atau NPYP. Beberapa NPYP: pisahkan dengan spasi atau koma"><button class="btn pri" id="goY" type="button">Cari</button></div>
     <div id="outY"><div class="muted">Ketik nama atau kode di atas, lalu tekan Cari.</div></div>
   </div>
 
   <div id="boxS" hidden>
-    <div class="muted" style="font-size:13px">Ketik nama sekolah, kata kunci, atau NPSN. Hasil teratas ditandai <b>Rekomendasi</b>. Belum tahu NPSN-nya? Klik <b>Cari NPSN di Google</b>.</div>
+    <div class="muted hint" style="font-size:13px">Ketik nama sekolah, kata kunci, atau NPSN. Hasil teratas ditandai <b>Rekomendasi</b>. Belum tahu NPSN-nya? Klik <b>Cari NPSN di Google</b>.</div>
     <div class="bar"><input type="search" id="qS" placeholder="Nama sekolah, kata kunci, atau NPSN"><button class="btn pri" id="goS" type="button">Cari</button><button class="btn" id="gg" type="button">Cari NPSN di Google ↗</button></div>
     <div id="outS"><div class="muted">Ketik nama sekolah atau NPSN di atas, lalu tekan Cari.</div></div>
   </div>
@@ -353,8 +354,9 @@ function rekapSekolah(list){
   next();
 }
 function pick(n){}
-try{if(localStorage.getItem('rk_demo')==='1')$('demo').style.display='none'}catch(e){}
-$('demoHide').onclick=function(){$('demo').style.display='none';try{localStorage.setItem('rk_demo','1')}catch(e){}};
+function noteSet(h){document.body.classList.toggle('nonotes',h);$('noteTog').textContent=h?'👁 Tampilkan catatan':'🙈 Sembunyikan catatan';try{localStorage.setItem('rk_nonote',h?'1':'0')}catch(e){}}
+$('noteTog').onclick=function(){noteSet(!document.body.classList.contains('nonotes'))};
+try{noteSet(localStorage.getItem('rk_nonote')==='1')}catch(e){}
 $('goS').onclick=sSearch;
 $('qS').onkeydown=function(e){if(e.key==='Enter')sSearch()};
 function google(){var q=($('qS').value||S.q||'').trim();if(!q)return toast('Ketik nama sekolah dulu',true);window.open('https://www.google.com/search?q='+encodeURIComponent('nomor NPSN sekolah '+q),'_blank','noopener')}
