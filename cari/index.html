@@ -395,9 +395,10 @@ $('mdlNama').onkeydown=function(e){if(e.key==='Enter')mdlGo();if(e.key==='Escape
 /* ---- Laporan status rekap + histori gagal (tersimpan di browser, hilang setelah berhasil direkap) ---- */
 function gLoad(){try{return JSON.parse(localStorage.getItem('rk_gagal')||'{}')}catch(e){return {}}}
 function gSave(o){try{localStorage.setItem('rk_gagal',JSON.stringify(o))}catch(e){}}
+function nice(t){t=String(t||'');if(/API gagal/i.test(t))return 'Portal Kemendikdasmen menolak atau tidak merespons (kode mungkin salah, atau portal sedang sibuk). Cek kode lalu coba lagi.';return t}
 function lapShow(judul,rows){
   var jenis=/sekolah/i.test(judul)?'S':'Y',G=gLoad(),now=new Date().toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-  rows.forEach(function(r){var key=jenis+':'+r.k;if(r.ok)delete G[key];else G[key]={k:r.k,j:jenis,t:r.t,w:now}});
+  rows.forEach(function(r){var key=jenis+':'+r.k;if(r.ok)delete G[key];else G[key]={k:r.k,j:jenis,t:nice(r.t),w:now}});
   gSave(G);lapRender(judul,rows);
 }
 function lapRender(judul,rows){
