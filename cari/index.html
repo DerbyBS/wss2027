@@ -392,18 +392,32 @@ $('mdlNama').onkeydown=function(e){if(e.key==='Enter')mdlGo();if(e.key==='Escape
   rekapSekolah=function(l){askNama(function(){c(l)})};
 })();
 
-/* ---- Laporan status rekap ---- */
+/* ---- Laporan status rekap + histori gagal (tersimpan di browser, hilang setelah berhasil direkap) ---- */
+function gLoad(){try{return JSON.parse(localStorage.getItem('rk_gagal')||'{}')}catch(e){return {}}}
+function gSave(o){try{localStorage.setItem('rk_gagal',JSON.stringify(o))}catch(e){}}
 function lapShow(judul,rows){
-  var g=rows.filter(function(r){return !r.ok}),b=rows.length-g.length;
-  var h='<div class="sec" style="border-color:'+(g.length?'#f0b4ae':'#bfe8db')+'"><div class="sec-t" style="'+(g.length?'background:#fde8e6;color:#b3261e':'background:#d9f3ea;color:#0b7a5d')+'">'+esc(judul)+'</div><div class="sec-b">'+
-   '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><span class="tag" style="background:#d9f3ea;color:#0b7a5d">✓ Berhasil: '+b+'</span><span class="tag" style="background:#fde8e6;color:#b3261e">✗ Gagal: '+g.length+'</span><span style="margin-left:auto;display:flex;gap:6px">'+
-   (g.length?'<button class="btn sm" id="lapCopy" type="button">Salin yang gagal</button>':'')+'<button class="btn sm" id="lapX" type="button">Tutup</button></span></div>'+
-   (rows.length?'<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left">Kode</th><th style="text-align:left">Status</th><th style="text-align:left">Keterangan</th></tr></thead><tbody>'+rows.slice().sort(function(a,b){return (a.ok?1:0)-(b.ok?1:0)*1||0}).sort(function(a,b){return (a.ok?1:0)-(b.ok?1:0)}).map(function(r){return '<tr><td style="padding:6px 8px 6px 0;font-weight:700">'+esc(r.k)+'</td><td style="padding:6px 8px 6px 0;color:'+(r.ok?'#0b7a5d':'#b3261e')+';font-weight:700;white-space:nowrap">'+(r.ok?'✓ Berhasil':'✗ Gagal')+'</td><td style="padding:6px 0" class="muted">'+esc(r.t)+'</td></tr>'}).join('')+'</tbody></table>':'')+
-   '</div></div>';
-  $('lap').innerHTML=h;$('lap').scrollIntoView({behavior:'smooth',block:'nearest'});
-  $('lapX').onclick=function(){$('lap').innerHTML=''};
-  if($('lapCopy'))$('lapCopy').onclick=function(){copy(g.map(function(r){return r.k+'\t'+r.t}).join('\n'),g.length+' yang gagal disalin')};
+  var jenis=/sekolah/i.test(judul)?'S':'Y',G=gLoad(),now=new Date().toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+  rows.forEach(function(r){var key=jenis+':'+r.k;if(r.ok)delete G[key];else G[key]={k:r.k,j:jenis,t:r.t,w:now}});
+  gSave(G);lapRender(judul,rows);
 }
+function lapRender(judul,rows){
+  var G=gLoad(),list=Object.keys(G).map(function(k){return G[k]}),b=rows?rows.filter(function(r){return r.ok}).length:0,gr=rows?rows.length-b:0;
+  if(!rows&&!list.length){$('lap').innerHTML='';return}
+  var h='<div class="sec" style="border-color:'+(list.length?'#f0b4ae':'#bfe8db')+'"><div class="sec-t" style="'+(list.length?'background:#fde8e6;color:#b3261e':'background:#d9f3ea;color:#0b7a5d')+'">'+esc(judul||'Catatan rekap gagal')+'</div><div class="sec-b">'+
+   '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">'+(rows?'<span class="tag" style="background:#d9f3ea;color:#0b7a5d">✓ Berhasil di rekap ini: '+b+'</span><span class="tag" style="background:#fde8e6;color:#b3261e">✗ Gagal di rekap ini: '+gr+'</span>':'')+
+   '<span class="tag" style="background:#fde8e6;color:#b3261e">Belum berhasil (tercatat): '+list.length+'</span><span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">'+
+   (list.some(function(x){return x.j==='Y'})?'<button class="btn sm pri" id="lapRetry" type="button">Rekap ulang NPYP yang gagal</button>':'')+
+   (list.length?'<button class="btn sm" id="lapCopy" type="button">Salin yang gagal</button><button class="btn sm" id="lapClr" type="button">Hapus catatan</button>':'')+
+   '<button class="btn sm" id="lapX" type="button">Tutup</button></span></div>'+
+   (list.length?'<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left">Kode</th><th style="text-align:left">Jenis</th><th style="text-align:left">Keterangan</th><th style="text-align:left">Waktu</th></tr></thead><tbody>'+list.map(function(r){return '<tr><td style="padding:6px 8px 6px 0;font-weight:700">'+esc(r.k)+'</td><td style="padding:6px 8px 6px 0">'+(r.j==='S'?'Sekolah':'Yayasan')+'</td><td style="padding:6px 8px 6px 0;color:#b3261e">'+esc(r.t)+'</td><td style="padding:6px 0;white-space:nowrap" class="muted">'+esc(r.w||'')+'</td></tr>'}).join('')+'</tbody></table><div class="muted" style="font-size:12px;margin-top:8px">Catatan ini tersimpan di browser dan baru hilang setelah kode tersebut berhasil direkap.</div>':'<div class="muted">Tidak ada catatan gagal. 🎉</div>')+
+   '</div></div>';
+  $('lap').innerHTML=h;if(rows)$('lap').scrollIntoView({behavior:'smooth',block:'nearest'});
+  $('lapX').onclick=function(){$('lap').innerHTML=''};
+  if($('lapCopy'))$('lapCopy').onclick=function(){copy(list.map(function(r){return r.k+'\t'+(r.j==='S'?'Sekolah':'Yayasan')+'\t'+r.t}).join('\n'),list.length+' catatan gagal disalin')};
+  if($('lapClr'))$('lapClr').onclick=function(){if(confirm('Hapus semua catatan gagal?')){gSave({});lapRender()}};
+  if($('lapRetry'))$('lapRetry').onclick=function(){rekapMany(list.filter(function(x){return x.j==='Y'}).map(function(x){return x.k}))};
+}
+lapRender();
 $('goS').onclick=sSearch;
 $('qS').onkeydown=function(e){if(e.key==='Enter')sSearch()};
 function google(){var q=($('qS').value||S.q||'').trim();if(!q)return toast('Ketik nama sekolah dulu',true);window.open('https://www.google.com/search?q='+encodeURIComponent('nomor NPSN sekolah '+q),'_blank','noopener')}
