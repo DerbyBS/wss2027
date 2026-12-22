@@ -268,7 +268,18 @@ function call(body){
   cfgSave();var tok=$('cTok').value.trim();
   if(!tok){$('cfgBox').open=true;return Promise.reject(new Error('Isi token dulu di Pengaturan Rekap'))}
   body.token=tok;
-  return fetch(REKAP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json()});
+  var payload=JSON.stringify(body);
+  /* Semua aksi aman diulang (rekap menggantikan baris lama), jadi bila respons rusak/terputus dicoba lagi sampai 3 kali. */
+  function once(n){
+    return fetch(REKAP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:payload})
+      .then(function(r){return r.text()})
+      .then(function(t){try{return JSON.parse(t)}catch(e){throw new Error('Respons dari server Google tidak terbaca')}})
+      .catch(function(e){
+        if(n>=3)throw new Error(e.message+' (sudah dicoba 3 kali). Cek Sheet, lalu coba lagi.');
+        return new Promise(function(res){setTimeout(res,2500*n)}).then(function(){return once(n+1)});
+      });
+  }
+  return once(1);
 }
 function rekap(q){
   q=String(q||'').trim();if(!q)return toast('Isi NPYP dulu',true);
